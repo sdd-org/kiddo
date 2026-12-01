@@ -9,6 +9,7 @@ Built with an aggressive focus on query performance, including cache-aware layou
 - [Usage](#usage)
 - [Examples](https://github.com/sdd-org/kiddo/blob/master/examples/Readme.md)
 - [What's New In v6](#whats-new-in-v6)
+- [Migration Guide](https://github.com/sdd-org/kiddo/blob/master/docs/MIGRATION.md)
 - [MSRV](#msrv)
 - [Benchmarks](#benchmarks)
 - [Change Log](https://github.com/sdd-org/kiddo/blob/master/CHANGELOG.md)
@@ -65,12 +66,14 @@ Version 6 is a substantial API and architecture refresh. The biggest user-facing
 
 ### Migration from v5
 
+See the [Kiddo v5 to v6 migration guide](https://github.com/sdd-org/kiddo/blob/master/docs/MIGRATION.md) for the query builder, result types, custom metrics, feature changes, and notes on earlier releases.
+
 The largest source-level breaking changes when moving from v5 are:
 
 - Direct query methods such as `nearest_one`, `nearest_n`, `nearest_n_within`, `within`, and `within_unsorted` have been replaced by builder chains beginning with `.query(&point)`.
 - Query results are no longer returned as tuples or `NearestNeighbour` / `BestNeighbour`; use `.distance`, `.item`, and `.point` on `QueryResultItem` / `BestQueryResultItem`.
 - `rkyv` support is now exposed through the `rkyv_08` crate feature.
-- The old `kiddo::mutable::*` and `kiddo::immutable::*` module-based public API is gone; use [`KdTree`](https://docs.rs/kiddo/latest/kiddo/struct.KdTree.html), [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html), and [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html) from the crate root.
+- The old `kiddo::immutable::*` module API and the mutable `kiddo::float::kdtree` / `kiddo::fixed::kdtree` paths are gone; use [`KdTree`](https://docs.rs/kiddo/latest/kiddo/struct.KdTree.html), [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html), and [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html) from the crate root.
 
 In practice, code like this in v5:
 
@@ -86,6 +89,8 @@ let result = kdtree
     .nearest_one::<SquaredEuclidean<f64>>()
     .execute();
 ```
+
+Earlier release notes are included in the [migration guide](https://github.com/sdd-org/kiddo/blob/master/docs/MIGRATION.md).
 
 ## Usage
 
@@ -227,82 +232,6 @@ Kiddo exposes a number of optional crate features:
 Kiddo also contains a number of additional feature flags used for internal experimentation, benchmarking, simulation, and specialized tuning. Most users will not need them.
 
 **NOTE**: Support for rkyv 0.7 was removed in Kiddo v6.
-
-## v5.x
-
-Version 5 bundled a complete re-write of [`ImmutableKdTree`](https://docs.rs/kiddo/5.0.0/kiddo/type.ImmutableKdTree.html) alongside some rationalization of feature names and a change of type of the `max_qty` parameter present in some query methods from `usize` to `NonZero<usize>`.
-
-### `ImmutableKdTree` rewrite
-
-Many people had previously unsuccessfully tried to use [`ImmutableKdTree`](https://docs.rs/kiddo/5.0.0/kiddo/type.ImmutableKdTree.html) with data containing many points that had the same value on one or more of their axes, for example point cloud data containing many points on a flat axis-aligned plane.
-The v5 rewrite of [`ImmutableKdTree`](https://docs.rs/kiddo/5.0.0/kiddo/type.ImmutableKdTree.html) experienced none of these kinds of problems and could be safely used no matter what your data looked like.
-Query performance was in many cases faster than the prior version, but sometimes slightly slower - your mileage may vary but differences in query performance were pretty small.
-Construction performance was considerably improved, with up to a 2x speedup, with the improvement becoming more pronounced as the tree size increased.
-Memory efficiency was slightly better also.
-
-### Modified van Emde Boas Stem Ordering
-
-The experimental `modified_van_emde_boas` feature allowed an alternative stem node ordering mode to be enabled. This mode was more cache-friendly. Under the standard Eytzinger ordering, a new cache line would be fetched for almost every level traversed within the stem nodes beyond the third level. The Modified van Emde Boas ordering was more cache efficient - meaning that on CPU architectures with a 64-byte cache line (ie almost all of them in servers, desktops and laptops), a cache line needed fetching only once every 3 stem levels for f64, and every 4 levels for f32.
-On architectures with a 128-byte cache lines (some Apple M3 and newer at the moment), this is every 4 levels for f64 and every 5 levels for f32.
-The downside was that logic to calculate the next stem index was significantly more complex than with the Eytzinger layout, requiring around 10 integer ops (one being a divide) vs just one integer op (a shift) for Eytzinger.
-At the time, performance when using `modified_van_emde_boas` was between 1% faster and 5% slower than standard, at least on the machines that I'd tested it on.
-I'd have loved to hear how it fared on a machine with a 128-byte cache line width, if anyone cared to try it. I continued to work on the performance of this and perhaps one day it may end up faster than Eytzinger if I can optimise the logic well enough - the initial implementation required 24 operations, so progress had been made.
-
-### Feature name changes
-
-It was pointed out in https://github.com/sdd-org/kiddo/issues/159 that it was necessary to anable both `rkyv` and `serialize_rkyv` features to use Rkyv serialization. I took the opportunity of the major version bump to rationalize the feature names to make them easier to use.
-`serialize_rkyv` has been removed and now only `rkyv` feature is needed to enable Rkyv serialization.
-`serialize` has been renamed to `serde` in line with ecosystem conventions.
-`half` has been renamed to `f16` for clarity.
-
-### `max_qty` Changed to `NonZero<usize>`
-
-It was noted by [@ezrasingh](https://github.com/sdd-org/kiddo/issues/168#issuecomment-2335183999) that specifying `max_qty` as zero in version 4.2.1 alongside `sorted = false` resulted in a panic. Since requesting a `max_qty` of zero makes no sense, and to avoid adding a run-time check, the type of `max_qty` has been changed to `NonZero<usize>` to make this a compile-time check instead.
-
-### `ImmutableKdTree` + `rkyv`
-
-The v5 [`ImmutableKdTree`](https://docs.rs/kiddo/5.0.0/kiddo/type.ImmutableKdTree.html) used an Aligned Vec internally for storing stem nodes. It was not possible to zero-copy deserialize
-into an Aligned Vec with `rkyv` as there is no guarantee that the stem vec in the underlying buffer respects the alignment.
-As such, unfortunately this meant that [`ImmutableKdTree`](https://docs.rs/kiddo/5.0.0/kiddo/type.ImmutableKdTree.html) itself couldn't be fully zero-copy serialized / deserialized, but there
-were some related types that were provided that allowed zero-copy deserialization to be performed for all other parts of the tree
-except for the stems, which themselves got copied into an aligned array from the buffer.
-In practice this was still very fast as the stems were only a very small part of the overall tree.
-
-See `immutable-rkyv-serialize` and `immutable-rkyv-deserialize` in the examples for how to do this.
-
-## v3.x
-
-Version 3.x changed the distance metrics syntax, switching from function pointers to a trait-based
-approach that permitted some ergonomics and performance improvements. This was a breaking change though:
-whereas prior to v3, you may have had queries that looked like this:
-
-```
-use kiddo::distance::squared_euclidean;
-let result = kdtree.nearest_one(&[0f64, 0f64], &squared_euclidean);
-```
-
-For v3 onwards, you needed to switch to this syntax:
-
-```
-use kiddo::SquaredEuclidean;
-let result = kdtree.nearest_one::<SquaredEuclidean>(&[0f64, 0f64]);
-```
-
-V3 also introduced the [`ImmutableKdTree`](https://docs.rs/kiddo/3.0.0/kiddo/type.ImmutableKdTree.html) variant. It was designed for use cases where all the points that you needed to add
-to the tree were known up-front, and no modifications needed to be made after the tree was initially populated.
-[`ImmutableKdTree`](https://docs.rs/kiddo/3.0.0/kiddo/type.ImmutableKdTree.html) balanced and optimised the tree at construction time, ensuring much more efficient
-memory usage (and a correspondingly smaller size on-disk for serialized trees). Since the interior
-nodes of the [`ImmutableKdTree`](https://docs.rs/kiddo/3.0.0/kiddo/type.ImmutableKdTree.html) also took up less space in memory, more of them could fit in the CPU cache, potentially
-improving performance in some cases.
-
-## v2.x
-
-Version 2.x was a complete rewrite, providing:
-
-- a new internal architecture for **much-improved performance**;
-- Added **integer / fixed point support** via the [`Fixed`](https://docs.rs/fixed/latest/fixed/) library;
-- **instant zero-copy deserialization** and serialization via [`Rkyv`](https://docs.rs/rkyv/latest/rkyv/) ([`Serde`](https://docs.rs/serde/latest/serde/) still available).
-- See the [changelog](https://github.com/sdd-org/kiddo/blob/master/CHANGELOG.md) for a detailed run-down on all the changes made in v2.
 
 ## Benchmarks
 
