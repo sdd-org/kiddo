@@ -12,7 +12,6 @@ If you are upgrading several crates at once, migrate Kiddo on its own first so t
 - [Queries](#queries)
 - [Result Types](#result-types)
 - [Distance Metrics](#distance-metrics)
-- [Mutation](#mutation)
 - [Serialization](#serialization)
 - [Common Compiler Errors and Fixes](#common-compiler-errors-and-fixes)
 - [Earlier Versions](#earlier-versions)
@@ -81,7 +80,7 @@ v5 had separate implementations for floating-point and fixed-point trees, and se
 KdTree<A, T, SS, LS, K, B, ITEM_LEAF_MODE>
 ```
 
-Most users should not spell that out. Use the convenience aliases:
+That's a lot of parameters. v6 provides some convenient type aliases for the most common use cases, so usually it is not necessary to fully specify all of them:
 
 ```rust
 use kiddo::{ImmutableKdTree, MutableKdTree};
@@ -111,14 +110,12 @@ let mut mutable = MutableKdTree::<f64, 2>::default();
 let immutable = ImmutableKdTree::<f64, 2>::new_from_slice(&points).unwrap();
 ```
 
-The v6 aliases use `u32` items. If you need `u64` items, spell out the full type rather than using the alias:
+The v6 convenience aliases use `u32` items. If you need a different item type, use the corresponding leaf-strategy alias:
 
 ```rust
-use kiddo::leaf_strategy::VecOfArenas;
-use kiddo::{Eytzinger, KdTree};
+use kiddo::{Eytzinger, VecOfArenasTree};
 
-type ImmutableTreeU64 =
-    KdTree<f64, u64, Eytzinger, VecOfArenas<f64, u64, 2, 32>, 2, 32>;
+type ImmutableTreeU64 = VecOfArenasTree<f64, u64, Eytzinger, 2, 32>;
 ```
 
 The older module paths such as `kiddo::immutable::float::kdtree::ImmutableKdTree` are not part of the v6 public API. Use the crate-root names instead.
@@ -155,7 +152,7 @@ There is no direct public replacement for v5's `with_capacity`. Build the tree a
 
 v6 mutable trees do not perform continuous dynamic rebalancing. A stem strategy may rebuild a pathologically unbalanced layout during insertion, but workloads with substantial growth or heavy churn may still benefit from periodic rebuilds.
 
-Mutable trees use fixed-capacity buckets of 32. If more than 32 points in a bucket share the value on the dimension being split, the bucket cannot be split and construction or `add` returns `ConstructionError::UnsplittableBucket`. `ImmutableKdTree` uses soft-capacity buckets and can represent this data. The same soft-capacity behaviour is available through `FlatVec` and `VecOfArenas`, or by using a larger bucket size with the full `KdTree` type.
+Mutable trees use fixed capacity buckets, with a default bucket size of 32. If more points in a bucket share the value on the dimension being split, the bucket cannot be split and construction or `add` returns `ConstructionError::UnsplittableBucket`. `ImmutableKdTree` uses soft-capacity buckets and can represent this data. The same soft-capacity behaviour is available through `FlatVec` and `VecOfArenas`, or by using a larger bucket size with the full `KdTree` type.
 
 ### Type Aliases and Module Paths
 
@@ -227,15 +224,6 @@ fn main() {
     assert_eq!(within_with_points[1].point, [1.0, 1.0]);
 }
 ```
-
-Builder options must be applied in the right stage:
-
-- `.periodic_boundary_condition(&box_size)` comes before the query family.
-- `.exclusive_boundaries()` applies to radius-bounded query families.
-- `.approx()` applies only after `nearest_one`.
-- `.unsorted()` applies to `nearest_n`, `nearest_n(...).within(...)`, and `within`. It is not available for `best_n_within`.
-- Result projection methods such as `.with_points()` come after the query family.
-- Terminal methods are `.execute()`, `.iter()`, or `.visit(...)` where the query family supports streaming.
 
 ### `nearest_one`
 
@@ -346,8 +334,6 @@ let strictly_inside = tree
     .execute();
 ```
 
-If you can estimate how many results a sorted `within` query will return, use `.with_result_capacity(estimated_count)` before `.execute()` to avoid vector growth. It is only an allocation hint and does not cap the result count.
-
 For streaming, v5's `within_unsorted_iter` becomes:
 
 ```rust
@@ -398,33 +384,6 @@ let approx = tree
 
 Approximate search is only available for `nearest_one` and requires a metric whose output type matches the coordinate type.
 
-### Periodic Boundary Conditions
-
-Periodic boundary conditions are a v6 addition rather than a v5 migration requirement. They are selected before the query family:
-
-```rust
-let wrapped = tree
-    .query(&query)
-    .periodic_boundary_condition(&box_size)
-    .nearest_one::<SquaredEuclidean<f64>>()
-    .execute();
-```
-
-Every entry in `box_size` must be strictly positive. `best_n_within` is Cartesian-only.
-
-### Batch Queries
-
-Batch queries are also new in v6. If v5 code looped over query points, the same work can be expressed as one `query_batch` call:
-
-```rust
-let results = tree
-    .query_batch(&queries)
-    .nearest_one::<SquaredEuclidean<f64>>()
-    .execute();
-```
-
-Results are returned in input-query order. Execution order and threading are deliberately unspecified. `for_each` is available when you want streaming instead of materialised results.
-
 ## Result Types
 
 ### `QueryResultItem` and `BestQueryResultItem`
@@ -451,24 +410,7 @@ The fields are public. The main change is the extra `point` field, plus the poss
 
 ### Result Projection
 
-The builder defaults to including the item and distance but omitting the point. Projection toggles rewrite the result type, replacing omitted fields with `()`:
-
-```rust
-let with_points = tree
-    .query(&query)
-    .within::<SquaredEuclidean<f64>>(radius)
-    .with_points()
-    .execute();
-
-let items_only = tree
-    .query(&query)
-    .within::<SquaredEuclidean<f64>>(radius)
-    .without_distances()
-    .without_points()
-    .execute();
-```
-
-`with_points` is available only for Cartesian queries. Periodic queries do not expose point projection.
+The default result projection matches v5: each result contains `distance` and `item`. v6 adds a `point` field, which is `()` by default because point projection is disabled. Projection is configurable in v6. See the [result projection docs](https://docs.rs/kiddo/latest/kiddo/struct.QueryBuilder.html#result-content) for `with_points`, `without_distances`, and related methods.
 
 ### `NearestNeighbour`, `BestNeighbour`, and Tuples
 
@@ -547,22 +489,6 @@ When migrating fixed-point code:
 - choose the distance output type explicitly in the metric parameter.
 - make the radius type match that output type.
 - inspect `QueryResultItem`'s distance type rather than assuming it equals the coordinate type.
-
-## Mutation
-
-### `replace_item`
-
-v6 adds in-place item replacement for owned trees:
-
-```rust
-tree.replace_item(&point, old_item, new_item).unwrap();
-```
-
-Like `add`, this can fail. Handle the `Result` rather than discarding it. `remove` remains available and, like dynamic insertion, does not rebalance the tree.
-
-### `TryFrom` Conversions
-
-v6 supports `TryFrom` conversions between different `KdTree` configurations, for example between coordinate, item, or strategy types. This has no v5 equivalent. Prefer a `TryFrom` conversion when you want to avoid a full rebuild. Inspect the error type when coordinate or item narrowing is involved.
 
 ## Serialization
 
