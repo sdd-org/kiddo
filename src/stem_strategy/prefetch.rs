@@ -6,6 +6,7 @@ pub(crate) unsafe fn prefetch_t0(ptr: *const u8) {
     use core::arch::aarch64::{_prefetch, _PREFETCH_LOCALITY3, _PREFETCH_READ};
 
     // prevent LLVM from "helpfully" removing redundant prefetches
+    #[cfg(not(miri))]
     #[allow(clippy::pointers_in_nomem_asm_block)]
     {
         core::arch::asm!("", in("x0") ptr, options(nomem, nostack, preserves_flags));
@@ -24,6 +25,7 @@ pub(crate) unsafe fn prefetch_t1(ptr: *const u8) {
     use core::arch::aarch64::{_prefetch, _PREFETCH_LOCALITY2, _PREFETCH_READ};
 
     // prevent LLVM from "helpfully" removing redundant prefetches
+    #[cfg(not(miri))]
     #[allow(clippy::pointers_in_nomem_asm_block)]
     {
         core::arch::asm!("", in("x0") ptr, options(nomem, nostack, preserves_flags));
