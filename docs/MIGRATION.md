@@ -42,33 +42,33 @@ kiddo = "6.3.2"
 
 ## Quick Reference
 
-| v5 (or earlier) | v6 |
-| --- | --- |
-| `KdTree<A, K>` (mutable, `u64` items) | `MutableKdTree<A, K>` (`u32` items) |
-| `ImmutableKdTree<A, K>` (`u64` items) | `ImmutableKdTree<A, K>` (`u32` items) |
-| `kiddo::float::kdtree::KdTree` | `kiddo::KdTree` with explicit parameters, or an alias |
-| `tree.nearest_one::<D>(&q)` | `tree.query(&q).nearest_one::<D>().execute()` |
-| `tree.nearest_n::<D>(&q, n)` | `tree.query(&q).nearest_n::<D>(NonZeroUsize).execute()` |
-| `tree.nearest_n_within::<D>(&q, r, n, sorted)` | `tree.query(&q).nearest_n::<D>(n).within(r).execute()` |
-| `tree.within::<D>(&q, r)` | `tree.query(&q).within::<D>(r).execute()` |
-| `tree.within_unsorted::<D>(&q, r)` | `tree.query(&q).within::<D>(r).unsorted().execute()` |
-| `tree.within_unsorted_iter::<D>(&q, r)` | `tree.query(&q).within::<D>(r).unsorted().iter()` |
-| `tree.best_n_within::<D>(&q, r, n)` | `tree.query(&q).best_n_within::<D>(r, NonZeroUsize).execute()` returns a `BinaryHeap` |
-| `tree.approx_nearest_one::<D>(&q)` | `tree.query(&q).nearest_one::<D>().approx().execute()` |
-| `within_exclusive` / `within_unsorted_exclusive` / `nearest_n_within_exclusive` | `.exclusive_boundaries()` |
-| `NearestNeighbour { distance, item }` | `QueryResultItem { point, item, distance }` |
-| `BestNeighbour { distance, item }` | `BestQueryResultItem { point, item, distance }` |
-| `SquaredEuclidean` | `SquaredEuclidean<R>` |
-| `Manhattan`, `Chebyshev` | `Manhattan<R>`, `Chebyshev<R>` |
-| `Minkowski<P>` | `Minkowski<P, R>` |
-| `SquaredEuclidean` on `f64` tree | `SquaredEuclidean<f64>` |
-| `new_from_slice(&points)` returning `Self` | `new_from_slice(&points)` returning `Result<Self, ConstructionError>` |
-| `add(&point, item)` returning `()` | `add(&point, item)` returning `Result<(), ConstructionError>` |
-| `rkyv` feature (0.7) | `rkyv_08` feature only |
-| `ArchivedR8KdTree` | `ArchivedKdTree` |
-| `serialize` feature (v4) | `serde` |
-| `serialize_rkyv` feature (v4) | `rkyv_08` feature only. Old v4 archives need rebuilding |
-| `max_qty: usize` (v4) | `NonZero<usize>` (since v5) |
+| v5 (or earlier)                                                                 | v6                                                                                    |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `KdTree<A, K>` (mutable, `u64` items)                                           | `MutableKdTree<A, K>` (`u32` items)                                                   |
+| `ImmutableKdTree<A, K>` (`u64` items)                                           | `ImmutableKdTree<A, K>` (`u32` items)                                                 |
+| `kiddo::float::kdtree::KdTree`                                                  | `kiddo::KdTree` with explicit parameters, or an alias                                 |
+| `tree.nearest_one::<D>(&q)`                                                     | `tree.query(&q).nearest_one::<D>().execute()`                                         |
+| `tree.nearest_n::<D>(&q, n)`                                                    | `tree.query(&q).nearest_n::<D>(NonZeroUsize).execute()`                               |
+| `tree.nearest_n_within::<D>(&q, r, n, sorted)`                                  | `tree.query(&q).nearest_n::<D>(n).within(r).execute()`                                |
+| `tree.within::<D>(&q, r)`                                                       | `tree.query(&q).within::<D>(r).execute()`                                             |
+| `tree.within_unsorted::<D>(&q, r)`                                              | `tree.query(&q).within::<D>(r).unsorted().execute()`                                  |
+| `tree.within_unsorted_iter::<D>(&q, r)`                                         | `tree.query(&q).within::<D>(r).unsorted().iter()`                                     |
+| `tree.best_n_within::<D>(&q, r, n)`                                             | `tree.query(&q).best_n_within::<D>(r, NonZeroUsize).execute()` returns a `BinaryHeap` |
+| `tree.approx_nearest_one::<D>(&q)`                                              | `tree.query(&q).nearest_one::<D>().approx().execute()`                                |
+| `within_exclusive` / `within_unsorted_exclusive` / `nearest_n_within_exclusive` | `.exclusive_boundaries()`                                                             |
+| `NearestNeighbour { distance, item }`                                           | `QueryResultItem { point, item, distance }`                                           |
+| `BestNeighbour { distance, item }`                                              | `BestQueryResultItem { point, item, distance }`                                       |
+| `SquaredEuclidean`                                                              | `SquaredEuclidean<R>`                                                                 |
+| `Manhattan`, `Chebyshev`                                                        | `Manhattan<R>`, `Chebyshev<R>`                                                        |
+| `Minkowski<P>`                                                                  | `Minkowski<P, R>`                                                                     |
+| `SquaredEuclidean` on `f64` tree                                                | `SquaredEuclidean<f64>`                                                               |
+| `new_from_slice(&points)` returning `Self`                                      | `new_from_slice(&points)` returning `Result<Self, ConstructionError>`                 |
+| `add(&point, item)` returning `()`                                              | `add(&point, item)` returning `Result<(), ConstructionError>`                         |
+| `rkyv` feature (0.7)                                                            | `rkyv_08` feature only                                                                |
+| `ArchivedR8KdTree`                                                              | `ArchivedKdTree`                                                                      |
+| `serialize` feature (v4)                                                        | `serde`                                                                               |
+| `serialize_rkyv` feature (v4)                                                   | `rkyv_08` feature only. Old v4 archives need rebuilding                               |
+| `max_qty: usize` (v4)                                                           | `NonZero<usize>` (since v5)                                                           |
 
 ## Tree Types and Construction
 
@@ -432,12 +432,12 @@ The field names are unchanged, so struct field access usually works once the cal
 
 In v6, the built-in metrics carry their output type as a parameter. On an `f64` tree, `SquaredEuclidean` becomes `SquaredEuclidean<f64>`:
 
-| v5 | v6 |
-| --- | --- |
+| v5                 | v6                    |
+| ------------------ | --------------------- |
 | `SquaredEuclidean` | `SquaredEuclidean<R>` |
-| `Manhattan` | `Manhattan<R>` |
-| `Chebyshev` | `Chebyshev<R>` |
-| `Minkowski<P>` | `Minkowski<P, R>` |
+| `Manhattan`        | `Manhattan<R>`        |
+| `Chebyshev`        | `Chebyshev<R>`        |
+| `Minkowski<P>`     | `Minkowski<P, R>`     |
 
 The metric is chosen when the query family is selected:
 
@@ -553,15 +553,15 @@ v4 to v5 changes:
 
 v4 to v6 mapping:
 
-| v4 | v6 |
-| --- | --- |
-| `KdTree<A, K>` | `MutableKdTree<A, K>` (`u32` items) |
-| `ImmutableKdTree<A, K>` | `ImmutableKdTree<A, K>` (`u32` items) |
-| `nearest_one`, `nearest_n`, `within`, `within_unsorted`, `best_n_within` | builder queries |
-| `max_qty: usize` | `NonZeroUsize` |
-| `serialize` | `serde` |
-| `serialize_rkyv` (rkyv 0.7) | `rkyv_08` feature only. Old archives need rebuilding |
-| `NearestNeighbour`, `BestNeighbour` | `QueryResultItem`, `BestQueryResultItem` |
+| v4                                                                       | v6                                                   |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `KdTree<A, K>`                                                           | `MutableKdTree<A, K>` (`u32` items)                  |
+| `ImmutableKdTree<A, K>`                                                  | `ImmutableKdTree<A, K>` (`u32` items)                |
+| `nearest_one`, `nearest_n`, `within`, `within_unsorted`, `best_n_within` | builder queries                                      |
+| `max_qty: usize`                                                         | `NonZeroUsize`                                       |
+| `serialize`                                                              | `serde`                                              |
+| `serialize_rkyv` (rkyv 0.7)                                              | `rkyv_08` feature only. Old archives need rebuilding |
+| `NearestNeighbour`, `BestNeighbour`                                      | `QueryResultItem`, `BestQueryResultItem`             |
 
 ## v5.x
 
