@@ -231,13 +231,13 @@ impl<const PF1: isize, const PF2: isize> EytzingerFlexPf<PF1, PF2> {
             0 => unsafe {
                 let nxt_ptr = stems_ptr
                     .as_ptr()
-                    .add((stem_idx.wrapping_shl(1) as usize) * A::VALUE_WIDTH_BYTES);
+                    .wrapping_add((stem_idx.wrapping_shl(1) as usize) * A::VALUE_WIDTH_BYTES);
                 prefetch_t0(nxt_ptr);
             },
             1 => unsafe {
                 let nxt_ptr = stems_ptr
                     .as_ptr()
-                    .add((stem_idx.wrapping_shl(1) as usize) * A::VALUE_WIDTH_BYTES);
+                    .wrapping_add((stem_idx.wrapping_shl(1) as usize) * A::VALUE_WIDTH_BYTES);
                 prefetch_t1(nxt_ptr);
             },
             _ => {}
@@ -247,13 +247,13 @@ impl<const PF1: isize, const PF2: isize> EytzingerFlexPf<PF1, PF2> {
             0 => unsafe {
                 let far_ptr = stems_ptr
                     .as_ptr()
-                    .add((stem_idx.wrapping_shl(4) as usize) * A::VALUE_WIDTH_BYTES);
+                    .wrapping_add((stem_idx.wrapping_shl(4) as usize) * A::VALUE_WIDTH_BYTES);
                 prefetch_t0(far_ptr);
             },
             1 => unsafe {
                 let far_ptr = stems_ptr
                     .as_ptr()
-                    .add((stem_idx.wrapping_shl(4) as usize) * A::VALUE_WIDTH_BYTES);
+                    .wrapping_add((stem_idx.wrapping_shl(4) as usize) * A::VALUE_WIDTH_BYTES);
                 prefetch_t1(far_ptr);
             },
             _ => {}
