@@ -7,6 +7,7 @@ pub(crate) unsafe fn prefetch_t0(ptr: *const u8) {
 
     // prevent LLVM from "helpfully" removing redundant prefetches
     #[allow(clippy::pointers_in_nomem_asm_block)]
+    #[cfg(not(miri))]
     {
         core::arch::asm!("", in("x0") ptr, options(nomem, nostack, preserves_flags));
     }
@@ -25,6 +26,7 @@ pub(crate) unsafe fn prefetch_t1(ptr: *const u8) {
 
     // prevent LLVM from "helpfully" removing redundant prefetches
     #[allow(clippy::pointers_in_nomem_asm_block)]
+    #[cfg(not(miri))]
     {
         core::arch::asm!("", in("x0") ptr, options(nomem, nostack, preserves_flags));
     }
@@ -42,6 +44,8 @@ pub(crate) unsafe fn prefetch_t0(ptr: *const u8) {
     use core::arch::x86_64::{_mm_prefetch, _MM_HINT_T0};
 
     // prevent LLVM from "helpfully" removing redundant prefetches
+    // (Miri does not support inline asm)
+    #[cfg(not(miri))]
     core::arch::asm!("", in("rax") ptr, options(nomem, nostack, preserves_flags));
 
     _mm_prefetch::<{ _MM_HINT_T0 }>(ptr as *const i8);
@@ -53,6 +57,8 @@ pub(crate) unsafe fn prefetch_t1(ptr: *const u8) {
     use core::arch::x86_64::{_mm_prefetch, _MM_HINT_T1};
 
     // prevent LLVM from "helpfully" removing redundant prefetches
+    // (Miri does not support inline asm)
+    #[cfg(not(miri))]
     core::arch::asm!("", in("rax") ptr, options(nomem, nostack, preserves_flags));
 
     _mm_prefetch::<{ _MM_HINT_T1 }>(ptr as *const i8);
