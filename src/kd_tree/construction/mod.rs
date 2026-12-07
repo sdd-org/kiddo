@@ -84,6 +84,7 @@ where
         if !self.leaves.is_leaf_full(leaf_idx) {
             self.leaves.add_to_leaf(leaf_idx, point, item);
             self.size += 1;
+            self.max_leaf_len = self.max_leaf_len.max(self.leaves.leaf_len(leaf_idx));
             return Ok(());
         }
 
@@ -106,6 +107,7 @@ where
 
         self.leaves.add_to_leaf(leaf_idx, point, item);
         self.size += 1;
+        self.max_leaf_len = self.max_leaf_len.max(self.leaves.leaf_len(leaf_idx));
         Ok(())
     }
 
@@ -123,6 +125,7 @@ where
             |entry, dim| entry.1[dim],
             |_, entry| Ok(entry.0),
             None,
+            B,
         )?;
         *self = rebuilt;
 
@@ -580,13 +583,14 @@ where
         axis_at: FA,
         item_at: FI,
         leaf_sorter: Option<LeafSorter<A, T, K>>,
+        initial_leaf_target: usize,
     ) -> Result<Self, ConstructionError>
     where
         FA: Fn(&X, usize) -> A,
         FI: FnMut(usize, &X) -> Result<T, ConstructionError>,
     {
         let item_count = source.len();
-        let leaf_node_count = item_count.div_ceil(B);
+        let leaf_node_count = item_count.div_ceil(initial_leaf_target);
 
         if leaf_node_count < 2 {
             return Self::new_from_source_no_stems_with(source, &axis_at, item_at, leaf_sorter);
@@ -599,6 +603,7 @@ where
                 item_at,
                 &SerialConstruction,
                 leaf_sorter,
+                initial_leaf_target,
             )
         } else {
             Self::new_from_source_with_index::<SerialConstruction, usize, _, _, _>(
@@ -607,6 +612,7 @@ where
                 item_at,
                 &SerialConstruction,
                 leaf_sorter,
+                initial_leaf_target,
             )
         }
     }
@@ -618,6 +624,7 @@ where
         item_at: FI,
         policy: ParallelConstruction,
         leaf_sorter: Option<LeafSorter<A, T, K>>,
+        initial_leaf_target: usize,
     ) -> Result<Self, ConstructionError>
     where
         A: Send + Sync,
@@ -626,7 +633,7 @@ where
         FI: FnMut(usize, &X) -> Result<T, ConstructionError>,
     {
         let item_count = source.len();
-        let leaf_node_count = item_count.div_ceil(B);
+        let leaf_node_count = item_count.div_ceil(initial_leaf_target);
 
         if leaf_node_count < 2 {
             return Self::new_from_source_no_stems_with(source, &axis_at, item_at, leaf_sorter);
@@ -639,6 +646,7 @@ where
                 item_at,
                 &policy,
                 leaf_sorter,
+                initial_leaf_target,
             )
         } else {
             Self::new_from_source_with_index::<ParallelConstruction, usize, _, _, _>(
@@ -647,6 +655,7 @@ where
                 item_at,
                 &policy,
                 leaf_sorter,
+                initial_leaf_target,
             )
         }
     }
@@ -657,6 +666,7 @@ where
         mut item_at: FI,
         mode: &M,
         leaf_sorter: Option<LeafSorter<A, T, K>>,
+        initial_leaf_target: usize,
     ) -> Result<Self, ConstructionError>
     where
         I: ConstructionIndex,
@@ -669,7 +679,7 @@ where
         let () = crate::kd_tree::StemLeafCompatibility::<A, T, SS, LS, K, B>::ASSERT_COMPATIBLE;
 
         let item_count = source.len();
-        let leaf_node_count = item_count.div_ceil(B);
+        let leaf_node_count = item_count.div_ceil(initial_leaf_target);
         let mut stems_depth: usize = leaf_node_count.next_power_of_two().ilog2() as usize;
 
         // Some block-at-once strategies require construction to begin at a block
@@ -716,7 +726,16 @@ where
         let stem_node_count_padded = stem_node_count.div_ceil(8) * 8;
         let mut stems = avec![A::max_value(); stem_node_count_padded];
 
-        let mut leaves = LS::new_with_capacity(item_count);
+        // A reduced target requires more physical B-capacity leaves. Keep
+        // the default allocation hint unchanged for all existing callers.
+        let storage_capacity = if initial_leaf_target < B {
+            leaf_node_count
+                .checked_mul(B)
+                .expect("initial leaf storage capacity overflow")
+        } else {
+            item_count
+        };
+        let mut leaves = LS::new_with_capacity(storage_capacity);
         let mut terminal_stem_indices = Vec::with_capacity(leaf_node_count);
         let mut actual_max_stem_level: i32 = -1;
         let mut max_leaf_len = 0usize;
@@ -731,7 +750,8 @@ where
                 &mut sort_index,
                 root_stem_strat,
                 stems_depth as i32 - 1,
-                leaf_node_count * B,
+                leaf_node_count * initial_leaf_target,
+                initial_leaf_target,
                 &mut leaves,
                 &mut terminal_stem_indices,
                 &mut actual_max_stem_level,
@@ -1007,6 +1027,7 @@ where
         mut stem_ordering: SS,
         max_stem_level: i32,
         capacity: usize,
+        initial_leaf_target: usize,
         leaves: &mut LS,
         terminal_stem_indices: &mut Vec<usize>,
         actual_max_stem_level: &mut i32,
@@ -1031,7 +1052,7 @@ where
             capacity,
         );
 
-        if chunk_length <= B {
+        if chunk_length <= initial_leaf_target {
             Self::write_leaf_from_sort_index(
                 source,
                 axis_at,
@@ -1049,18 +1070,21 @@ where
         // subtree more points than its original budget. Plan enough leaves
         // and levels for the actual chunk before splitting it further. Growing
         // only the capacity would keep an exhausted depth budget and produce
-        // a chain of B-sized left children instead of a balanced subtree.
+        // a chain of target-sized left children instead of a balanced subtree.
         let (capacity, max_stem_level) = if chunk_length > capacity {
-            let leaf_count = chunk_length.div_ceil(B);
+            let leaf_count = chunk_length.div_ceil(initial_leaf_target);
             let stem_levels = leaf_count.next_power_of_two().ilog2() as i32;
-            (leaf_count * B, stem_ordering.level() + stem_levels - 1)
+            (
+                leaf_count * initial_leaf_target,
+                stem_ordering.level() + stem_levels - 1,
+            )
         } else {
             (capacity, max_stem_level)
         };
 
         let levels_below = max_stem_level - stem_ordering.level();
         let clamped_levels_below = levels_below.max(0) as u32;
-        let left_capacity = (2usize.pow(clamped_levels_below) * B).min(capacity);
+        let left_capacity = (2usize.pow(clamped_levels_below) * initial_leaf_target).min(capacity);
         let right_capacity = capacity.saturating_sub(left_capacity);
 
         debug_assert!(
@@ -1074,23 +1098,12 @@ where
         );
 
         let stem_index = stem_ordering.stem_idx();
-        *actual_max_stem_level = (*actual_max_stem_level).max(stem_ordering.level());
-
-        if stem_index >= stems.len() {
-            tracing::warn!(
-                %stem_index,
-                existing_stem_vec_len = %stems.len(),
-                "encountered a stem index beyond the end of the stem vec. Growing the vec to fit"
-            );
-
-            stems.resize(stem_index + 1, A::max_value());
-        }
-
         let mut pivot = Self::calc_pivot(
             chunk_length,
             stem_index,
             right_capacity,
             LS::BUCKET_LIMIT_TYPE,
+            initial_leaf_target,
         );
 
         debug_assert!(
@@ -1109,7 +1122,26 @@ where
 
         // only bother with this logic if we are putting at least one item in the right-hand child
         if pivot < chunk_length {
-            pivot = Self::update_pivot(source, axis_at, sort_index, dim, pivot)?;
+            pivot = match Self::update_pivot(source, axis_at, sort_index, dim, pivot) {
+                Ok(pivot) => pivot,
+                Err(ConstructionError::UnsplittableBucket { .. }) if chunk_length <= B => {
+                    // The initial target is advisory. Equal coordinates may
+                    // prevent an optional split even though this chunk fits
+                    // in one physical leaf. Do not record an interior stem.
+                    Self::write_leaf_from_sort_index(
+                        source,
+                        axis_at,
+                        sort_index,
+                        leaves,
+                        max_leaf_len,
+                        leaf_scratch,
+                        item_at,
+                    )?;
+                    terminal_stem_indices.push(stem_index);
+                    return Ok(());
+                }
+                Err(error) => return Err(error),
+            };
 
             debug_assert!(
                 pivot > 0,
@@ -1137,15 +1169,25 @@ where
             //         "right_capacity ({right_capacity}) should be greater than chunk_length - pivot ({chunk_length} - {pivot})"
             //     );
             // }
+        }
 
-            if pivot < chunk_length {
-                debug_assert!(
-                    A::Coord::is_max_value(stems[stem_index]),
-                    "Wrote to stem #{stem_index:?} for a second time",
-                );
+        *actual_max_stem_level = (*actual_max_stem_level).max(stem_ordering.level());
+        if stem_index >= stems.len() {
+            tracing::warn!(
+                %stem_index,
+                existing_stem_vec_len = %stems.len(),
+                "encountered a stem index beyond the end of the stem vec. Growing the vec to fit"
+            );
+            stems.resize(stem_index + 1, A::max_value());
+        }
 
-                stems[stem_index] = axis_at(&source[sort_index[pivot].as_usize()], dim);
-            }
+        if pivot < chunk_length {
+            debug_assert!(
+                A::Coord::is_max_value(stems[stem_index]),
+                "Wrote to stem #{stem_index:?} for a second time",
+            );
+
+            stems[stem_index] = axis_at(&source[sort_index[pivot].as_usize()], dim);
         }
 
         let right_stem_ordering = stem_ordering.branch::<A, K>();
@@ -1159,6 +1201,7 @@ where
             stem_ordering,
             max_stem_level,
             left_capacity,
+            initial_leaf_target,
             leaves,
             terminal_stem_indices,
             actual_max_stem_level,
@@ -1176,6 +1219,7 @@ where
                 right_stem_ordering,
                 max_stem_level,
                 right_capacity,
+                initial_leaf_target,
                 leaves,
                 terminal_stem_indices,
                 actual_max_stem_level,
@@ -1255,16 +1299,17 @@ where
         _stem_index: usize,
         right_capacity: usize,
         bucket_limit_type: BucketLimitType,
+        initial_leaf_target: usize,
     ) -> usize {
         let mut result = chunk_length
             .saturating_sub(right_capacity)
-            .next_multiple_of(B)
+            .next_multiple_of(initial_leaf_target)
             .min(chunk_length);
 
-        // Treat this as the ideal split target: put at least B items on the left
-        // whenever the chunk can support it.
+        // Put at least one target leaf's worth of items on the left whenever
+        // the chunk can support it. B remains the physical storage limit.
         if chunk_length > 0 {
-            let min_ideal_left = B.min(chunk_length);
+            let min_ideal_left = initial_leaf_target.min(chunk_length);
             if result < min_ideal_left {
                 result = min_ideal_left;
             }
@@ -1277,11 +1322,11 @@ where
 
         let result = if bucket_limit_type == BucketLimitType::Hard
             && result >= chunk_length
-            && result > B
+            && result > initial_leaf_target
         {
             let adjusted_result = chunk_length
-                .saturating_sub(right_capacity.max(B))
-                .next_multiple_of(B)
+                .saturating_sub(right_capacity.max(initial_leaf_target))
+                .next_multiple_of(initial_leaf_target)
                 .min(chunk_length);
 
             tracing::debug!(
@@ -1289,7 +1334,8 @@ where
                 adjusted_pivot = %adjusted_result,
                 %chunk_length,
                 %right_capacity,
-                "initial pivot calc would result in infinite recursion due to everything going in left but left being > B. Splitting finer"
+                %initial_leaf_target,
+                "initial pivot would recurse with every item on the left above the leaf target; splitting finer"
             );
 
             adjusted_result
