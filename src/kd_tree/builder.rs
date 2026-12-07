@@ -1,4 +1,5 @@
 use crate::kd_tree::{ConstructionError, ITEM_LEAF_MODE_SORTED, ITEM_LEAF_MODE_UNSORTED};
+use crate::leaf_strategy::VecOfArrays;
 use crate::stem_strategy::donnelly::DonnellyBlock3SummaryLayout;
 use crate::traits::leaf_strategy::{ConstructibleLeafStrategy, Immutable, LeafStrategy};
 use crate::{Axis, Content, KdTree, StemStrategy};
@@ -56,6 +57,7 @@ pub struct KdTreeBuilder<
     // marker, so without `multi-threaded` this field is never loaded.
     #[cfg_attr(not(feature = "multi-threaded"), allow(dead_code))]
     pub(in crate::kd_tree) policy: P,
+    pub(in crate::kd_tree) initial_leaf_target: usize,
     pub(in crate::kd_tree) leaf_sorter: Option<LeafSorter<A, T, K>>,
     pub(in crate::kd_tree) stem_summary_populator: Option<StemSummaryPopulator<A, LS>>,
     pub(in crate::kd_tree) _phantom: std::marker::PhantomData<(A, T, SS, LS)>,
@@ -70,6 +72,7 @@ impl<A, T, SS, LS, const K: usize, const B: usize, P, const ITEM_LEAF_MODE: u8>
     ) -> KdTreeBuilder<A, T, SS, LS, K, B, SerialConstruction, ITEM_LEAF_MODE> {
         KdTreeBuilder {
             policy: SerialConstruction,
+            initial_leaf_target: self.initial_leaf_target,
             leaf_sorter: self.leaf_sorter,
             stem_summary_populator: self.stem_summary_populator,
             _phantom: std::marker::PhantomData,
@@ -106,6 +109,7 @@ impl<A, T, SS, LS, const K: usize, const B: usize, P, const ITEM_LEAF_MODE: u8>
         self.stem_summary_populator = None;
         KdTreeBuilder {
             policy: self.policy,
+            initial_leaf_target: self.initial_leaf_target,
             leaf_sorter: self.leaf_sorter,
             stem_summary_populator: self.stem_summary_populator,
             _phantom: std::marker::PhantomData,
@@ -124,6 +128,7 @@ impl<A, T, SS, LS, const K: usize, const B: usize, P, const ITEM_LEAF_MODE: u8>
     ) -> KdTreeBuilder<A, T, SS, LS, K, B, ParallelConstruction, ITEM_LEAF_MODE> {
         KdTreeBuilder {
             policy: ParallelConstruction::with_threshold(1),
+            initial_leaf_target: self.initial_leaf_target,
             leaf_sorter: self.leaf_sorter,
             stem_summary_populator: self.stem_summary_populator,
             _phantom: std::marker::PhantomData,
@@ -144,10 +149,80 @@ impl<A, T, SS, LS, const K: usize, const B: usize, P, const ITEM_LEAF_MODE: u8>
     ) -> KdTreeBuilder<A, T, SS, LS, K, B, ParallelConstruction, ITEM_LEAF_MODE> {
         KdTreeBuilder {
             policy: ParallelConstruction::with_threshold(item_count),
+            initial_leaf_target: self.initial_leaf_target,
             leaf_sorter: self.leaf_sorter,
             stem_summary_populator: self.stem_summary_populator,
             _phantom: std::marker::PhantomData,
         }
+    }
+}
+
+impl<A, T, SS, const K: usize, const B: usize, P>
+    KdTreeBuilder<A, T, SS, VecOfArrays<A, T, K, B>, K, B, P>
+{
+    /// Targets partially filled leaves during initial construction.
+    ///
+    /// The default is `1.0`. The initial target is `floor(B * factor)`,
+    /// clamped to `1..=B`; each leaf still has physical capacity `B`.
+    /// For example, `0.75` with `B = 32` targets 24 items per leaf, leaving
+    /// room for eight insertions before that leaf needs to split.
+    ///
+    /// The target is advisory: equal coordinates can prevent splitting a
+    /// leaf further, in which case it may contain up to `B` items. More
+    /// leaves require additional memory, and concentrated insertions can
+    /// exhaust one leaf's spare space before other leaves fill up. This
+    /// setting does not guarantee a particular amount of growth without splits.
+    ///
+    /// This setting applies only to this build. Later automatic rebuilds
+    /// during insertion use the default full-bucket target.
+    ///
+    /// # Panics
+    ///
+    /// Panics unless `factor` is finite and in `(0, 1]`.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use kiddo::MutableKdTree;
+    ///
+    /// let points = (0..96).map(|i| [i as f64; 3]).collect::<Vec<_>>();
+    /// let mut tree = MutableKdTree::<f64, 3>::builder()
+    ///     .with_load_factor(0.75)
+    ///     .build_from_slice(&points)
+    ///     .unwrap();
+    /// assert_eq!(tree.leaf_count(), 4);
+    /// tree.add(&[0.5; 3], 96).unwrap();
+    /// assert_eq!(tree.leaf_count(), 4);
+    /// ```
+    ///
+    /// This option is available only for [`VecOfArrays`].
+    ///
+    /// ```compile_fail
+    /// use kiddo::leaf_strategy::FlatVec;
+    /// use kiddo::{Eytzinger, KdTree};
+    /// type Tree = KdTree<f64, u32, Eytzinger, FlatVec<f64, u32, 3, 32>, 3, 32>;
+    /// let _ = Tree::builder().with_load_factor(0.75);
+    /// ```
+    ///
+    /// ```compile_fail
+    /// use kiddo::leaf_strategy::VecOfArenas;
+    /// use kiddo::{Eytzinger, KdTree};
+    /// type Tree = KdTree<f64, u32, Eytzinger, VecOfArenas<f64, u32, 3, 32>, 3, 32>;
+    /// let _ = Tree::builder().with_load_factor(0.75);
+    /// ```
+    pub fn with_load_factor(mut self, factor: f64) -> Self {
+        assert!(
+            factor.is_finite() && factor > 0.0 && factor <= 1.0,
+            "load factor must be finite and in (0, 1]"
+        );
+        // Preserve B exactly at 1.0, even for bucket sizes above f64's
+        // exact integer range. Conversion truncates positive values toward zero.
+        self.initial_leaf_target = if factor == 1.0 {
+            B
+        } else {
+            ((B as f64 * factor) as usize).clamp(1, B)
+        };
+        self
     }
 }
 
@@ -178,6 +253,7 @@ where
         Some(populate_f64_donnelly3_min_item_summaries::<SS, LS, K, B, SHIFT>);
     KdTreeBuilder {
         policy: builder.policy,
+        initial_leaf_target: builder.initial_leaf_target,
         leaf_sorter: builder.leaf_sorter,
         stem_summary_populator: builder.stem_summary_populator,
         _phantom: std::marker::PhantomData,
@@ -301,6 +377,7 @@ impl<A, T, SS, LS, const K: usize, const B: usize> Default
     fn default() -> Self {
         Self {
             policy: SerialConstruction,
+            initial_leaf_target: B,
             leaf_sorter: None,
             stem_summary_populator: None,
             _phantom: std::marker::PhantomData,
@@ -337,6 +414,7 @@ where
                 })
             },
             self.leaf_sorter,
+            self.initial_leaf_target,
         )?;
         Ok(populate_stem_summaries_if_configured(
             tree,
@@ -360,6 +438,7 @@ where
             axis_at,
             |src_idx, src| Ok(item_at(src_idx, src)),
             self.leaf_sorter,
+            self.initial_leaf_target,
         )?;
         Ok(populate_stem_summaries_if_configured(
             tree,
@@ -407,6 +486,7 @@ impl<A, T, SS, LS, const K: usize, const B: usize> Default
     fn default() -> Self {
         Self {
             policy: ParallelConstruction::with_threshold(DEFAULT_PARALLEL_CONSTRUCTION_THRESHOLD),
+            initial_leaf_target: B,
             leaf_sorter: None,
             stem_summary_populator: None,
             _phantom: std::marker::PhantomData,
@@ -445,6 +525,7 @@ where
             },
             self.policy,
             self.leaf_sorter,
+            self.initial_leaf_target,
         )?;
         Ok(populate_stem_summaries_if_configured(
             tree,
@@ -470,6 +551,7 @@ where
             |src_idx, src| Ok(item_at(src_idx, src)),
             self.policy,
             self.leaf_sorter,
+            self.initial_leaf_target,
         )?;
         Ok(populate_stem_summaries_if_configured(
             tree,
