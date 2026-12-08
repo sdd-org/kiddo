@@ -17,7 +17,7 @@ jobs:
     name: Miri targeted checks
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'miri'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       MIRIFLAGS: -Zmiri-backtrace=full
     steps:
@@ -37,3 +37,27 @@ jobs:
 
       - name: Miri scalar offset restore
         run: cargo miri test --locked --test scalar_off_restore
+
+      - name: Miri mirror selection
+        run: cargo miri test --locked --lib test_mirror_select_nth_unstable_by
+
+      - name: Miri tree-to-tree nearest one
+        run: cargo miri test --locked --test tree_radius_join dual_tree_nearest_one_matches_brute_force
+
+      - name: Miri tree-to-tree validation
+        run: cargo miri test --locked --test tree_radius_join rejects_same_object_and_invalid_thresholds
+
+      - name: Miri VecOfArrays remove
+        run: cargo miri test --locked --lib vec_of_arrays_remove_from_leaf_removes_only_matching_entries_and_compacts
+
+      - name: Miri VecOfArrays replace
+        run: cargo miri test --locked --lib vec_of_arrays_replace_item_in_leaf_replaces_only_first_exact_match
+
+      - name: Miri VecOfArrays split
+        run: cargo miri test --locked --lib vec_of_arrays_split_leaf_handles_pivot_idx_zero_by_scanning_right
+
+      - name: Miri VecOfArenas decoding
+        run: cargo miri test --locked --lib vec_of_arenas_decodes_tiled_points_and_items
+
+      - name: Miri external leaf strategy
+        run: cargo miri test --locked --test custom_leaf_strategy external_leaf_strategy_supports_build_and_execute_query
