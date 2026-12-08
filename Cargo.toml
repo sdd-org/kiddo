@@ -611,11 +611,11 @@ required-features = ["rkyv_08", "test_utils"]
 #path = "examples/immutable-rkyv_08-deserialize.rs"
 #required-features = ["rkyv_08"]
 #
-#[[example]]
-#name = "pointcloud-las"
-#path = "examples/pointcloud-las.rs"
-#required-features = ["las", "rkyv_08"]
-#
+[[example]]
+name = "pointcloud-las"
+path = "examples/pointcloud-las.rs"
+required-features = ["las"]
+
 #[[example]]
 #name = "pointcloud-csv"
 #path = "examples/pointcloud-csv.rs"
