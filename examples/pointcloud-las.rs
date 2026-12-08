@@ -36,6 +36,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut reader = Reader::from_path("./House.laz")?;
 
     let points: Vec<[f32; 3]> = reader
+        .read_all()?
         .points()
         .map(|point| {
             let point = point.unwrap();
