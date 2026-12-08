@@ -8,8 +8,8 @@ use std::error::Error;
 use std::time::Instant;
 
 use kiddo::dist::SquaredEuclidean;
-use kiddo::kd_tree::leaf_strategies::FlatVec;
 use kiddo::kd_tree::KdTree;
+use kiddo::leaf_strategies::FlatVec;
 use kiddo::Eytzinger;
 use las::Reader;
 
@@ -20,6 +20,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut reader = Reader::from_path("./examples/House.laz")?;
 
     let points: Vec<[f32; 3]> = reader
+        .read_all()?
         .points()
         .map(|point| {
             let point = point.unwrap();
@@ -38,11 +39,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
 
     let query = [0.123f32, 0.456f32, 0.789f32];
-    let (distance, item) = kdtree
+    let nearest = kdtree
         .query(&query)
         .nearest_one::<SquaredEuclidean<f32>>()
         .execute();
-    println!("Nearest item to query: index={item}, distance={distance:?}");
+    println!(
+        "Nearest item to query: index={}, distance={:?}",
+        nearest.item, nearest.distance
+    );
 
     Ok(())
 }
