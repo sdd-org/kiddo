@@ -1,0 +1,39 @@
+name: Miri
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: miri-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  miri:
+    name: Miri targeted checks
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'miri'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MIRIFLAGS: -Zmiri-backtrace=full
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install nightly Rust with Miri
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: nightly
+          components: miri,rust-src
+          build-warnings: ""
+
+      - name: Miri mutable split
+        run: cargo miri test --locked --test mutable_split
+
+      - name: Miri scalar offset restore
+        run: cargo miri test --locked --test scalar_off_restore
