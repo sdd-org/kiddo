@@ -29,6 +29,9 @@ updates:
       - dependency-name: criterion
         versions:
           - ">=0.8.0"
+      - dependency-name: las
+        versions:
+          - ">=0.10.0"
 
   - package-ecosystem: github-actions
     directory: "/"
