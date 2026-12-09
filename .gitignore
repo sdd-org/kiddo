@@ -23,6 +23,7 @@ node_modules
 package.json
 package-lock.json
 /examples/data
+/docs/book/book
 
 /kd_tree_fuzz_failures.jsonl
 /kd_tree_fuzz_failures.json
