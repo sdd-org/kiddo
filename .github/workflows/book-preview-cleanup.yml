@@ -1,0 +1,64 @@
+name: Book preview cleanup
+
+on:
+  pull_request_target:
+    types: [closed]
+    paths:
+      - "Cargo.toml"
+      - "docs/book/**"
+      - ".github/workflows/book-preview-cleanup.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: book-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Remove preview from gh-pages
+        run: |
+          git fetch origin gh-pages
+          rm -rf .book-pages
+          git worktree add .book-pages origin/gh-pages
+          target=".book-pages/book/pr-preview/pr-${{ github.event.pull_request.number }}"
+          if [ ! -d "${target}" ]; then
+            echo "No preview directory to remove"
+            exit 0
+          fi
+          rm -rf "${target}"
+          git -C .book-pages config user.name "github-actions[bot]"
+          git -C .book-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C .book-pages add -A "book/pr-preview/pr-${{ github.event.pull_request.number }}"
+          if git -C .book-pages diff --cached --quiet; then
+            echo "No preview changes to publish"
+            exit 0
+          fi
+          git -C .book-pages commit -m "book: remove preview for PR #${{ github.event.pull_request.number }}"
+          git -C .book-pages push origin HEAD:gh-pages
+
+      - name: Update preview comment
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        with:
+          script: |
+            const marker = '<!-- kiddo-book-preview -->'
+            const pr = Number(process.env.PR_NUMBER)
+            const body = `${marker}\nBook preview removed.`
+            const { owner, repo } = context.repo
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: pr,
+            })
+            const existing = comments.find((comment) => comment.body?.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
+            }

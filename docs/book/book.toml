@@ -15,6 +15,7 @@ create-missing = false
 [output.html]
 git-repository-url = "https://github.com/sdd-org/kiddo"
 edit-url-template = "https://github.com/sdd-org/kiddo/edit/master/docs/book/{path}"
+site-url = "/kiddo/book/"
 admonitions = true
 
 [output.html.search]
