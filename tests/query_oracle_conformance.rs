@@ -8,8 +8,9 @@
 //!
 //! Empty-tree `nearest_one` and non-finite coordinate behaviour are currently
 //! unspecified and intentionally not asserted here. The empty-tree test asserts
-//! only that `nearest_n` and `within` return no results; the non-finite test
-//! asserts only that queries do not panic.
+//! that `nearest_n` and `within` return no results and that
+//! `checked` returns `None`; the non-finite test asserts only that
+//! queries do not panic.
 
 use std::num::NonZeroUsize;
 
@@ -312,8 +313,9 @@ fn mutable_chebyshev_matches_brute_force() {
     );
 }
 
-/// Checks sizes on and around the bucket boundary. For an empty tree, only
-/// `nearest_n` and `within` are asserted; `nearest_one` is deliberately left
+/// Checks sizes on and around the bucket boundary. For an empty tree,
+/// `nearest_n` and `within` are asserted empty and `checked` is
+/// asserted to return `None`; plain `nearest_one` is deliberately left
 /// unspecified for now.
 #[test]
 fn small_sizes_and_empty_trees() {
@@ -328,6 +330,11 @@ fn small_sizes_and_empty_trees() {
             for query in &query_points {
                 assert!(immutable
                     .query(query)
+                    .nearest_one::<SquaredEuclidean<f64>>()
+                    .checked()
+                    .is_none());
+                assert!(immutable
+                    .query(query)
                     .nearest_n::<SquaredEuclidean<f64>>(NonZeroUsize::new(4).unwrap())
                     .execute()
                     .is_empty());
@@ -336,6 +343,11 @@ fn small_sizes_and_empty_trees() {
                     .within::<SquaredEuclidean<f64>>(f64::INFINITY)
                     .execute()
                     .is_empty());
+                assert!(mutable
+                    .query(query)
+                    .nearest_one::<SquaredEuclidean<f64>>()
+                    .checked()
+                    .is_none());
                 assert!(mutable
                     .query(query)
                     .nearest_n::<SquaredEuclidean<f64>>(NonZeroUsize::new(4).unwrap())
@@ -367,6 +379,12 @@ fn small_sizes_and_empty_trees() {
                         (one.distance, one.item),
                         "small",
                     );
+                    let checked = $tree
+                        .query(query)
+                        .nearest_one::<SquaredEuclidean<f64>>()
+                        .checked()
+                        .expect("non-empty tree should return a nearest neighbour");
+                    assert_eq!((checked.distance, checked.item), (one.distance, one.item));
                     for k in [1usize, 2, 3, 5, 9] {
                         let got = $tree
                             .query(query)
