@@ -36,7 +36,7 @@ features = [
 ]
 
 [features]
-cargo_asm = ["dep:rand", "dep:rand_chacha"]
+cargo_asm = []
 csv = ["dep:csv"]
 default = ["fixed", "multi-threaded"]
 buffered_result_collection = ["dep:smallvec"]
@@ -65,18 +65,13 @@ simd = []
 simulator = []
 rkyv_08 = ["dep:rkyv_08", "dep:ptr_meta", "dep:bytecheck"]
 small_n_result_collectors = ["dep:smallvec"]
-test_utils = ["dep:rand", "dep:rand_chacha", "dep:fixed"]
+test_utils = ["dep:fixed"]
 unreliable_select_nth_unstable = []
-
-[target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dependencies]
-# generator 0.8.12 requires Rust 1.95; preserve this crate's Rust 1.89 MSRV.
-generator = "0.8.4,<0.8.12"
 
 [dependencies]
 aligned-vec = "0.6.1"
 array-init = "2.1.0"
 az = "1"
-cmov = "0.5"
 nonmax = "0.5.5"
 num-traits = "0.2"
 sorted-vec = "0.8"
@@ -115,14 +110,6 @@ optional = true
 
 [dependencies.ptr_meta]
 version = "0.3"
-optional = true
-
-[dependencies.rand]
-version = "0.10"
-optional = true
-
-[dependencies.rand_chacha]
-version = "0.10"
 optional = true
 
 [dependencies.rayon]
@@ -181,6 +168,7 @@ proc-macro2 = { version = "1", features = ["default", "proc-macro"] }
 radians = "0.3"
 rand = "0.10"
 rand_09 = { package = "rand", version = "0.9", features = ["small_rng"] }
+rand_chacha = "0.10"
 rand_distr = "0.6"
 reqwest = { version = "0.13", default-features = false, features = [
   "blocking",
