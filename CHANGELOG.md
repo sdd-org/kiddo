@@ -6,7 +6,6 @@
 
 - Add leaf-strategy tree type aliases ([@cbueth](https://github.com/cbueth))
 
-
 ### 🐛 Bug Fixes
 
 - Port pointcloud LAS example ([@cbueth](https://github.com/cbueth))
@@ -18,7 +17,6 @@ Made by SLIME)
 - Apply v5 Dependabot ignores on master ([@sdd](https://github.com/sdd))
 
 - Exclude LAS 0.9.6 and newer on v5 ([@sdd](https://github.com/sdd))
-
 
 ### 🧹 Chore
 
