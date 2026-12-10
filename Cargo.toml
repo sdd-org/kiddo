@@ -65,7 +65,7 @@ optional = true
 features = ["num-traits"]
 
 [dependencies.las]
-version = "=0.9.3"
+version = "=0.9.5"
 optional = true
 features = ["laz-parallel"]
 
@@ -127,7 +127,7 @@ radians = "0.3"
 rand = "0.10"
 rand_distr = "0.6"
 rayon = "1"
-rstest = "0.28"
+rstest = "0.29"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 ubyte = "0.10"
