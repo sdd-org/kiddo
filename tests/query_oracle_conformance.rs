@@ -44,7 +44,7 @@ fn entries<const K: usize>(n: usize, seed: u64) -> Vec<(u32, [f64; K])> {
     out
 }
 
-fn queries<const K: usize>(seed: u64, count: usize) -> Vec<[f64; K]> {
+fn queries<const K: usize>(count: usize, seed: u64) -> Vec<[f64; K]> {
     let mut state = seed | 1;
     (0..count)
         .map(|_| {
@@ -260,7 +260,7 @@ macro_rules! run_tree {
 #[test]
 fn immutable_squared_euclidean_matches_brute_force() {
     let entries = entries::<3>(257, 0x1234_5678);
-    let query_points = queries::<3>(0x9e37_79b9, 24);
+    let query_points = queries::<3>(24, 0x9e37_79b9);
     let tree = ImmutableKdTree::<f64, 3>::new_from_entries(&entries).unwrap();
     run_tree!(
         &tree,
@@ -274,7 +274,7 @@ fn immutable_squared_euclidean_matches_brute_force() {
 #[test]
 fn mutable_squared_euclidean_matches_brute_force() {
     let entries = entries::<3>(257, 0x1234_5678);
-    let query_points = queries::<3>(0x9e37_79b9, 24);
+    let query_points = queries::<3>(24, 0x9e37_79b9);
     let tree = MutableKdTree::<f64, 3>::new_from_entries(&entries).unwrap();
     run_tree!(
         &tree,
@@ -288,7 +288,7 @@ fn mutable_squared_euclidean_matches_brute_force() {
 #[test]
 fn immutable_chebyshev_matches_brute_force() {
     let entries = entries::<3>(257, 0xfeed_face);
-    let query_points = queries::<3>(0xcafe_f00d, 24);
+    let query_points = queries::<3>(24, 0xcafe_f00d);
     let tree = ImmutableKdTree::<f64, 3>::new_from_entries(&entries).unwrap();
     run_tree!(
         &tree,
@@ -302,7 +302,7 @@ fn immutable_chebyshev_matches_brute_force() {
 #[test]
 fn mutable_chebyshev_matches_brute_force() {
     let entries = entries::<3>(257, 0xfeed_face);
-    let query_points = queries::<3>(0xcafe_f00d, 24);
+    let query_points = queries::<3>(24, 0xcafe_f00d);
     let tree = MutableKdTree::<f64, 3>::new_from_entries(&entries).unwrap();
     run_tree!(
         &tree,
@@ -321,7 +321,7 @@ fn mutable_chebyshev_matches_brute_force() {
 fn small_sizes_and_empty_trees() {
     for n in [0usize, 1, 2, 3] {
         let entries = entries::<2>(n, 0x1111 * (n as u64 + 1));
-        let query_points = queries::<2>(0x2222 * (n as u64 + 1), 8);
+        let query_points = queries::<2>(8, 0x2222 * (n as u64 + 1));
 
         let immutable = ImmutableKdTree::<f64, 2>::new_from_entries(&entries).unwrap();
         let mutable = MutableKdTree::<f64, 2>::new_from_entries(&entries).unwrap();
