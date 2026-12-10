@@ -53,7 +53,7 @@ jobs:
           toolchain: ${{ env.MSRV_RUST_VERSION }}
 
       - name: Clippy (MSRV)
-        uses: LoliGothick/clippy-check@a8a076edc0652737de854bad263a32e29de0f974
+        uses: LoliGothick/clippy-check@fb338d4eae595d927f11fd8e3f1ad8d27157e931
         if: github.actor != 'dependabot[bot]'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
