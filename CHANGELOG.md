@@ -933,7 +933,7 @@ Version 3.x changes the distance metrics syntax, switching from function pointer
 approach that permitted some ergonomics and performance improvements. This is a breaking change though:
 whereas prior to v3, you may have had queries that look like this:
 
-```
+```rust,ignore
 use kiddo::distance::squared_euclidean;
 
 let result = kdtree.nearest_one(&[0f64, 0f64], &squared_euclidean);
@@ -941,7 +941,7 @@ let result = kdtree.nearest_one(&[0f64, 0f64], &squared_euclidean);
 
 Now in v3, you'll need to switch to this syntax:
 
-```
+```rust,ignore
 use kiddo::SquaredEuclidean;
 
 let result = kdtree.nearest_one::<SquaredEuclidean>(&[0f64, 0f64]);

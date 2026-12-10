@@ -1,6 +1,3 @@
-# Changelog
+The canonical source is [`CHANGELOG.md`](https://github.com/sdd-org/kiddo/blob/master/CHANGELOG.md).
 
-> [!WARNING]
-> This page is under construction.
-
-TODO: explain how to read the changelog and link to `CHANGELOG.md`. Do not duplicate release notes here.
+{{#include ../../../../CHANGELOG.md}}
