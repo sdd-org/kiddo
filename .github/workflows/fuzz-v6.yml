@@ -158,7 +158,7 @@ jobs:
           rustflags: "-D warnings"
 
       - name: Install just
-        uses: taiki-e/install-action@v2.90.12
+        uses: taiki-e/install-action@v2.90.16
         with:
           tool: just
 
