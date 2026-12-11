@@ -81,7 +81,7 @@ jobs:
           version: "^0.8"
 
       - name: Install taplo
-        uses: taiki-e/install-action@v2.90.16
+        uses: taiki-e/install-action@v2.90.17
         with:
           tool: taplo-cli
 
