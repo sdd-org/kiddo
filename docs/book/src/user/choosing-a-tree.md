@@ -1,6 +1,147 @@
 # Choosing a tree
 
-> [!WARNING]
-> This page is under construction.
+This page helps you choose between an immutable and a mutable Kiddo tree.
 
-TODO: compare `ImmutableKdTree` and `MutableKdTree`, explain when to rebuild instead of mutating, and cover the fixed-capacity bucket limit.
+A k-d tree stores low-dimensional points in a tree so nearest-neighbour queries can skip most of the data. Kiddo has one generic [`KdTree`](https://docs.rs/kiddo/latest/kiddo/kd_tree/struct.KdTree.html) and two convenience aliases for the common cases: [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html) and [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html). They share the same query API, so the choice depends on how the tree is used after construction.
+
+[Choosing a metric](choosing-a-metric.md) is a separate decision. One tree can be queried with different metrics.
+
+## Immutable or mutable
+
+| Need                                             | Use                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Build once, then query many times                | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
+| Add, remove, or replace items after construction | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html)                                             |
+| Zero-copy read-only loading with `rkyv_08`       | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
+| Change points frequently                         | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html), or rebuild periodically from a fresh slice |
+
+The `rkyv_08` feature can load a prebuilt tree from an archive without rebuilding it. Archived trees are read-only. `ImmutableKdTree` is the recommended starting point for this workflow, and a mutable tree can also be archived for query-only use.
+
+For read-heavy workloads, start with `ImmutableKdTree`. Bulk construction balances the tree and targets query performance.
+
+Mutable trees support insertion and removal. They do not continuously rebalance, although a stem strategy may rebuild a pathologically unbalanced layout. Under heavy growth or churn, periodic rebuilds from a fresh slice can be appropriate.
+
+## Immutable trees
+
+Build an immutable tree from a slice of points:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
+use kiddo::{ImmutableKdTree, SquaredEuclidean};
+
+let points = [[0.0f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
+let tree = ImmutableKdTree::<f64, 2>::new_from_slice(&points)?;
+
+let nearest = tree
+    .query(&[0.1, 0.1])
+    .nearest_one::<SquaredEuclidean<f64>>()
+    .execute();
+
+assert_eq!(nearest.item, 0);
+#     Ok(())
+# }
+```
+
+`new_from_slice` stores the index of each point as its item. It returns a `Result` because bulk construction can fail, including when a generated item index does not fit the item type.
+
+When the points come with their own item values, use `new_from_entries`. Each entry is an `(item, point)` pair:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
+use kiddo::ImmutableKdTree;
+
+let entries = [(10u32, [0.0f64, 0.0]), (11, [1.0, 1.0])];
+let tree = ImmutableKdTree::<f64, 2>::new_from_entries(&entries)?;
+
+assert_eq!(tree.size(), 2);
+#     Ok(())
+# }
+```
+
+## Mutable trees
+
+A mutable tree starts empty and grows with `add`:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
+use kiddo::{MutableKdTree, SquaredEuclidean};
+
+let mut tree = MutableKdTree::<f64, 2>::default();
+tree.add(&[0.0, 0.0], 0u32)?;
+tree.add(&[1.0, 1.0], 1u32)?;
+
+let nearest = tree
+    .query(&[0.1, 0.1])
+    .nearest_one::<SquaredEuclidean<f64>>()
+    .execute();
+
+assert_eq!(nearest.item, 0);
+#     Ok(())
+# }
+```
+
+`add` returns a `Result` because insertion can fail when the target bucket is full and cannot be split.
+
+## Same query API
+
+Queries do not depend on which alias you chose:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
+use kiddo::{ImmutableKdTree, MutableKdTree, SquaredEuclidean};
+
+let query = [0.0f64, 0.0];
+
+let immutable = ImmutableKdTree::<f64, 2>::new_from_slice(&[[0.0, 0.0], [1.0, 1.0]])?;
+let mut mutable = MutableKdTree::<f64, 2>::default();
+mutable.add(&[0.0, 0.0], 0u32)?;
+mutable.add(&[1.0, 1.0], 1u32)?;
+
+let a = immutable
+    .query(&query)
+    .nearest_one::<SquaredEuclidean<f64>>()
+    .execute();
+let b = mutable
+    .query(&query)
+    .nearest_one::<SquaredEuclidean<f64>>()
+    .execute();
+
+assert_eq!(a.item, b.item);
+#     Ok(())
+# }
+```
+
+## Item types
+
+An item is the value stored with each point. The convenience aliases store `u32` items. To use `u64` items, choose the alias that matches whether the tree is immutable or mutable:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
+use kiddo::{Eytzinger, VecOfArenasTree, VecOfArraysTree};
+
+type ImmutableTreeU64 = VecOfArenasTree<f64, u64, Eytzinger, 2, 32>;
+type MutableTreeU64 = VecOfArraysTree<f64, u64, Eytzinger, 2, 32>;
+#     Ok(())
+# }
+```
+
+The third parameter is the stem strategy. `Eytzinger` is a stem strategy. The alias fixes the leaf strategy: arenas for immutable trees, arrays for mutable trees. See the [`leaf_strategies`](https://docs.rs/kiddo/latest/kiddo/leaf_strategies/index.html) and [`stem_strategies`](https://docs.rs/kiddo/latest/kiddo/stem_strategies/index.html) modules for the underlying types.
+
+## Bucket capacity and unsplittable data
+
+Mutable trees store points in fixed capacity buckets, the fixed-size storage inside each leaf, with a default bucket size of 32. A full bucket cannot be split when every point in it has the same value on the chosen split dimension. With the default bucket size, adding a 33rd point that shares that coordinate with all 32 existing points returns [`ConstructionError::UnsplittableBucket`](https://docs.rs/kiddo/latest/kiddo/kd_tree/enum.ConstructionError.html).
+
+Immutable trees use soft capacity buckets, which can grow beyond the nominal bucket size when needed, so they can represent that data. The `FlatVec` and `VecOfArenas` leaf strategies are also soft, but they are immutable. Increasing the bucket size on a hard bucket raises the limit but does not make it soft.
+
+## Quick choice
+
+Use `ImmutableKdTree` when the points are known up front and the tree is mostly read.
+
+Use `MutableKdTree` when points need to be added or removed. Under heavy growth or churn, periodic rebuilds from a fresh slice can be appropriate.
+
+Continue with [choosing a metric](choosing-a-metric.md), then the [query builder](query-builder.md).
