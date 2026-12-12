@@ -1,7 +1,7 @@
 [book]
 title = "Kiddo"
 authors = ["The Kiddo contributors"]
-description = "Narrative documentation for Kiddo, a high-performance k-d tree library for Rust."
+description = "Use and tune Kiddo, a high-performance k-d tree library for Rust, with guides, examples, and internals."
 language = "en"
 src = "src"
 
