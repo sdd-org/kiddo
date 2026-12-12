@@ -13,6 +13,404 @@ use crate::ItemLeafMode;
 use super::item_summary::encode_min_item;
 use crate::kd_tree::item_summary::EMPTY_SUBTREE_CODE;
 
+mod load_factor {
+    use super::*;
+
+    type StrategyTree<SS> = KdTree<f64, u32, SS, VecOfArrays<f64, u32, 3, 32>, 3, 32>;
+    type Tree = StrategyTree<Eytzinger>;
+
+    fn leaf_len(tree: &Tree, leaf: usize) -> usize {
+        <VecOfArrays<f64, u32, 3, 32> as LeafStrategy<f64, u32, Eytzinger, 3, 32>>::leaf_len(
+            &tree.leaves,
+            leaf,
+        )
+    }
+
+    fn entries(len: usize) -> Vec<(u32, [f64; 3])> {
+        (0..len)
+            .map(|i| {
+                (
+                    i as u32,
+                    [i as f64, ((i * 31) % 4099) as f64, ((i * 61) % 4093) as f64],
+                )
+            })
+            .collect()
+    }
+
+    fn assert_queries<SS: StemStrategy>(tree: &StrategyTree<SS>, entries: &[(u32, [f64; 3])]) {
+        for query in [[0.0; 3], [12.5; 3], [50.0; 3]] {
+            let mut expected = entries
+                .iter()
+                .map(|&(item, point)| {
+                    let distance = point.iter().zip(query).map(|(a, b)| (a - b).powi(2)).sum();
+                    (item, distance)
+                })
+                .collect::<Vec<(u32, f64)>>();
+            expected.sort_unstable_by(|a, b| a.1.total_cmp(&b.1));
+
+            let actual = tree
+                .query(&query)
+                .nearest_n::<SquaredEuclidean<f64>>(NonZeroUsize::new(7).unwrap())
+                .execute();
+            assert_eq!(actual.len(), entries.len().min(7));
+            let mut distances = actual
+                .iter()
+                .map(|result| {
+                    assert!(expected.contains(&(result.item, result.distance)));
+                    result.distance
+                })
+                .collect::<Vec<_>>();
+            distances.sort_unstable_by(f64::total_cmp);
+            assert_eq!(
+                distances,
+                expected
+                    .iter()
+                    .take(7)
+                    .map(|entry| entry.1)
+                    .collect::<Vec<_>>()
+            );
+
+            let mut within = tree
+                .query(&query)
+                .within::<SquaredEuclidean<f64>>(2000.0)
+                .execute()
+                .into_iter()
+                .map(|result| (result.item, result.distance))
+                .collect::<Vec<_>>();
+            expected.retain(|entry| entry.1 < 2000.0);
+            expected.sort_unstable_by_key(|entry| entry.0);
+            within.sort_unstable_by_key(|entry| entry.0);
+            assert_eq!(within, expected);
+        }
+    }
+
+    fn assert_same_layout<SS: StemStrategy>(left: &StrategyTree<SS>, right: &StrategyTree<SS>) {
+        assert_eq!(left.stems.as_slice(), right.stems.as_slice());
+        assert_eq!(left.max_stem_level, right.max_stem_level);
+        assert_eq!(left.max_leaf_len(), right.max_leaf_len());
+        assert_eq!(left.leaf_count(), right.leaf_count());
+        assert_eq!(
+            left.iter().collect::<Vec<_>>(),
+            right.iter().collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn default_and_one_preserve_layout() {
+        for len in [0, 1, 24, 32, 33, 96, 129, 257] {
+            let source = entries(len);
+            let direct = Tree::new_from_entries(&source).unwrap();
+            let default = Tree::builder()
+                .with_serial_construction()
+                .build_from_entries(&source)
+                .unwrap();
+            let one = Tree::builder()
+                .with_load_factor(1.0)
+                .with_serial_construction()
+                .build_from_entries(&source)
+                .unwrap();
+            assert_same_layout(&direct, &default);
+            assert_same_layout(&default, &one);
+            assert_queries(&one, &source);
+        }
+    }
+
+    #[test]
+    fn targets_24_items_and_handles_boundaries() {
+        let source = entries(129);
+        for len in 0..=source.len() {
+            let tree = Tree::builder()
+                .with_load_factor(0.75)
+                .build_from_entries(&source[..len])
+                .unwrap();
+            assert_eq!(tree.leaf_count(), len.div_ceil(24).max(1));
+            for leaf in 0..tree.leaf_count() {
+                assert!(leaf_len(&tree, leaf) <= 24);
+            }
+            assert_hard_bucket_entries(&tree, &source[..len]);
+        }
+        let tree = Tree::builder()
+            .with_load_factor(0.75)
+            .build_from_entries(&source[..96])
+            .unwrap();
+        assert_eq!(
+            (0..4).map(|i| leaf_len(&tree, i)).collect::<Vec<_>>(),
+            vec![24; 4]
+        );
+        assert_queries(&tree, &source[..96]);
+    }
+
+    #[test]
+    fn rounds_down_and_accepts_tiny_positive_factors() {
+        let source = entries(97);
+        for (factor, target) in [
+            (0.8, 25),
+            (0.77, 24),
+            (0.5, 16),
+            (0.01, 1),
+            (f64::from_bits(1), 1),
+        ] {
+            let tree = Tree::builder()
+                .with_load_factor(factor)
+                .build_from_entries(&source)
+                .unwrap();
+            assert_eq!(tree.leaf_count(), source.len().div_ceil(target));
+            assert_hard_bucket_entries(&tree, &source);
+            assert_queries(&tree, &source);
+        }
+    }
+
+    #[test]
+    fn invalid_factors_panic_in_the_setter() {
+        for factor in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            0.0,
+            -0.0,
+            -0.1,
+            1.01,
+        ] {
+            let panic = std::panic::catch_unwind(|| Tree::builder().with_load_factor(factor));
+            assert!(panic.is_err(), "accepted invalid factor {factor}");
+        }
+    }
+
+    #[test]
+    fn supports_all_input_forms_and_serial_policy_order() {
+        let source = entries(96);
+        let points = source.iter().map(|entry| entry.1).collect::<Vec<_>>();
+        let from_entries = Tree::builder()
+            .with_load_factor(0.75)
+            .with_serial_construction()
+            .build_from_entries(&source)
+            .unwrap();
+        let from_slice = Tree::builder()
+            .with_serial_construction()
+            .with_load_factor(0.75)
+            .build_from_slice(&points)
+            .unwrap();
+        let from_source = Tree::builder()
+            .with_load_factor(0.5)
+            .with_load_factor(0.75)
+            .with_serial_construction()
+            .build_from_source(&source, |entry, dim| entry.1[dim], |_, entry| entry.0)
+            .unwrap();
+        assert_same_layout(&from_entries, &from_slice);
+        assert_same_layout(&from_entries, &from_source);
+
+        type NoItemsTree = KdTree<f64, (), Eytzinger, VecOfArrays<f64, (), 3, 32>, 3, 32>;
+        let no_items = NoItemsTree::builder()
+            .with_serial_construction()
+            .with_load_factor(0.75)
+            .build_from_slice_no_items(&points)
+            .unwrap();
+        let mut actual = no_items.iter().map(|entry| entry.1).collect::<Vec<_>>();
+        actual.sort_unstable_by(|a, b| a[0].total_cmp(&b[0]));
+        assert_eq!(actual, points);
+        assert_eq!(no_items.leaf_count(), 4);
+    }
+
+    #[cfg(feature = "multi-threaded")]
+    #[test]
+    fn preserves_target_across_parallel_policy_changes() {
+        let source = entries(97);
+        let serial = Tree::builder()
+            .with_load_factor(0.75)
+            .with_serial_construction()
+            .build_from_entries(&source)
+            .unwrap();
+        let variants = [
+            Tree::builder()
+                .with_load_factor(0.75)
+                .with_parallel_construction()
+                .build_from_entries(&source)
+                .unwrap(),
+            Tree::builder()
+                .with_parallel_construction()
+                .with_load_factor(0.75)
+                .build_from_entries(&source)
+                .unwrap(),
+            Tree::builder()
+                .with_load_factor(0.75)
+                .with_parallel_construction_threshold(0)
+                .build_from_entries(&source)
+                .unwrap(),
+            Tree::builder()
+                .with_parallel_construction_threshold(usize::MAX)
+                .with_load_factor(0.75)
+                .build_from_entries(&source)
+                .unwrap(),
+        ];
+        for tree in variants {
+            assert_same_layout(&serial, &tree);
+        }
+        let points = source.iter().map(|entry| entry.1).collect::<Vec<_>>();
+        let from_slice = Tree::builder()
+            .with_load_factor(0.75)
+            .build_from_slice(&points)
+            .unwrap();
+        let from_source = Tree::builder()
+            .with_load_factor(0.75)
+            .build_from_source(&source, |entry, dim| entry.1[dim], |_, entry| entry.0)
+            .unwrap();
+        assert_same_layout(&serial, &from_slice);
+        assert_same_layout(&serial, &from_source);
+        type NoItemsTree = KdTree<f64, (), Eytzinger, VecOfArrays<f64, (), 3, 32>, 3, 32>;
+        let no_items = NoItemsTree::builder()
+            .with_load_factor(0.75)
+            .build_from_slice_no_items(&points)
+            .unwrap();
+        assert_eq!(no_items.size(), 97);
+        assert_eq!(no_items.leaf_count(), 5);
+    }
+
+    #[test]
+    fn unsplittable_chunks_may_exceed_target_but_not_capacity() {
+        for factor in [0.75, 0.01] {
+            for len in [25, 32] {
+                let source = (0..len).map(|i| (i, [1.0; 3])).collect::<Vec<_>>();
+                let tree = Tree::builder()
+                    .with_load_factor(factor)
+                    .build_from_entries(&source)
+                    .unwrap();
+                assert_eq!(tree.leaf_count(), 1);
+                assert_eq!(tree.max_stem_level, -1);
+                assert_hard_bucket_entries(&tree, &source);
+                assert_queries(&tree, &source);
+            }
+            assert!(matches!(
+                Tree::builder()
+                    .with_load_factor(factor)
+                    .build_from_slice(&[[1.0; 3]; 33]),
+                Err(ConstructionError::UnsplittableBucket { split_dim: 0 })
+            ));
+        }
+    }
+
+    #[test]
+    fn duplicate_pivots_replan_subtree_capacity() {
+        let source = issue_571_grid_entries()
+            .into_iter()
+            .map(|(i, p)| (i, p.map(f64::from)))
+            .collect::<Vec<_>>();
+        for len in 33..=source.len() {
+            let tree = Tree::builder()
+                .with_load_factor(0.75)
+                .build_from_entries(&source[..len])
+                .unwrap();
+            assert_hard_bucket_entries(&tree, &source[..len]);
+            assert_queries(&tree, &source[..len]);
+        }
+    }
+
+    fn assert_growth<SS: StemStrategy>() {
+        let mut source = entries(96);
+        let mut tree = StrategyTree::<SS>::builder()
+            .with_load_factor(0.75)
+            .build_from_entries(&source)
+            .unwrap();
+        assert_eq!(tree.leaf_count(), 4);
+        let point = source[0].1;
+        for item in 96..104 {
+            tree.add(&point, item).unwrap();
+            source.push((item, point));
+            assert_eq!(tree.leaf_count(), 4);
+            assert_eq!(tree.max_leaf_len(), (item - 96 + 25) as usize);
+        }
+        tree.add(&point, 104).unwrap();
+        source.push((104, point));
+        assert_eq!(tree.leaf_count(), 5);
+        assert_hard_bucket_entries(&tree, &source);
+        assert_queries(&tree, &source);
+        tree.remove(&point, 104);
+        source.pop();
+        assert_hard_bucket_entries(&tree, &source);
+        assert_queries(&tree, &source);
+    }
+
+    #[test]
+    fn insertion_fills_spare_slots_before_splitting() {
+        assert_growth::<Eytzinger>();
+        assert_growth::<Donnelly<3>>();
+    }
+
+    #[test]
+    fn empty_and_single_leaf_trees_remain_addable() {
+        for len in [0, 1, 24, 25] {
+            let mut source = entries(len);
+            let mut tree = Tree::builder()
+                .with_load_factor(0.75)
+                .build_from_entries(&source)
+                .unwrap();
+            let point = [0.5; 3];
+            tree.add(&point, 1000).unwrap();
+            source.push((1000, point));
+            assert_hard_bucket_entries(&tree, &source);
+            assert_queries(&tree, &source);
+        }
+    }
+
+    #[test]
+    fn automatic_reconstruction_uses_default_target() {
+        let mut source = entries(96);
+        let mut tree = Tree::builder()
+            .with_load_factor(0.75)
+            .build_from_entries(&source)
+            .unwrap();
+        let point = [100.0; 3];
+        // Reconstruction reads the tree's iteration order, which can differ
+        // from the original source order within each unsorted leaf.
+        let mut rebuild_source = tree.iter().collect::<Vec<_>>();
+        rebuild_source.push((96, point));
+        tree.rebuild_with_added_entry(&point, 96).unwrap();
+        source.push((96, point));
+        let default = Tree::new_from_entries(&rebuild_source).unwrap();
+        assert_same_layout(&tree, &default);
+        assert_eq!(tree.max_leaf_len(), 32);
+        assert_queries(&tree, &source);
+    }
+
+    #[cfg(feature = "serde")]
+    #[test]
+    fn serialized_tree_retains_headroom_and_remains_addable() {
+        let mut source = entries(96);
+        let tree = Tree::builder()
+            .with_load_factor(0.75)
+            .build_from_entries(&source)
+            .unwrap();
+        let bytes = postcard::to_allocvec(&tree).unwrap();
+        let mut restored: Tree = postcard::from_bytes(&bytes).unwrap();
+        assert_same_layout(&tree, &restored);
+        restored.add(&source[0].1, 96).unwrap();
+        source.push((96, source[0].1));
+        assert_eq!(restored.leaf_count(), 4);
+        assert_hard_bucket_entries(&restored, &source);
+        assert_queries(&restored, &source);
+    }
+
+    #[cfg(feature = "fixed")]
+    #[test]
+    fn fixed_coordinates_support_initial_headroom() {
+        use fixed::types::I32F0;
+        type FixedTree = KdTree<I32F0, u32, Donnelly<3>, VecOfArrays<I32F0, u32, 3, 32>, 3, 32>;
+        let mut source = (0..96)
+            .map(|i| (i, [I32F0::from_num(i); 3]))
+            .collect::<Vec<_>>();
+        let mut tree = FixedTree::builder()
+            .with_load_factor(0.75)
+            .build_from_entries(&source)
+            .unwrap();
+        assert_eq!(tree.leaf_count(), 4);
+        for item in 96..104 {
+            tree.add(&source[0].1, item).unwrap();
+            source.push((item, source[0].1));
+            assert_eq!(tree.leaf_count(), 4);
+        }
+        assert_hard_bucket_entries(&tree, &source);
+    }
+}
+
 fn assert_item_sorted_leaves<A, SS, LS, const K: usize, const B: usize, const ITEM_LEAF_MODE: u8>(
     tree: &KdTree<A, u32, SS, LS, K, B, ITEM_LEAF_MODE>,
 ) where
