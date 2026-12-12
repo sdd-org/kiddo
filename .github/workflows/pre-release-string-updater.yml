@@ -2,7 +2,9 @@ name: Pre-release String Updater
 
 on:
   push:
-    branches: [release-plz-*]
+    branches:
+      - release-plz-*
+      - "!release-plz-*-tmp-*"
   pull_request:
     types: [opened, reopened]
     branches: [release-plz-*]

@@ -1,5 +1,47 @@
 # Kiddo Changelog
 
+## [6.4.0] - 2026-12-10
+
+### ✨ Features
+
+- Add leaf-strategy tree type aliases ([@cbueth](https://github.com/cbueth))
+
+### 🐛 Bug Fixes
+
+- Port pointcloud LAS example ([@cbueth](https://github.com/cbueth))
+
+- Use wrapping_add for prefetch addresses in EytzingerFlexPf ([@viftode4](https://github.com/viftode4), Fixes:634
+
+Made by SLIME)
+
+- Apply v5 Dependabot ignores on master ([@sdd](https://github.com/sdd))
+
+- Exclude LAS 0.9.6 and newer on v5 ([@sdd](https://github.com/sdd))
+
+### 🧹 Chore
+
+- Bump taiki-e/install-action from 2.90.5 to 2.90.8 ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Bump LoliGothick/clippy-check ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Update rstest requirement ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Bump taiki-e/install-action from 2.90.8 to 2.90.12 ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Bump LoliGothick/clippy-check ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Add v5 to v6 migration guide ([@cbueth](https://github.com/cbueth))
+
+- Address migration guide review feedback ([@cbueth](https://github.com/cbueth))
+
+- Format migration guide ([@cbueth](https://github.com/cbueth))
+
+- Remove unused runtime dependencies ([@sdd](https://github.com/sdd))
+
+- Bump LoliGothick/clippy-check ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Bump taiki-e/install-action from 2.90.12 to 2.90.16 ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
 ## [6.3.2] - 2026-11-25
 
 ### 🐛 Bug Fixes
