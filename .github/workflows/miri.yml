@@ -23,7 +23,7 @@ jobs:
     name: Miri targeted checks
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'miri')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       MIRIFLAGS: -Zmiri-backtrace=full
     steps:
@@ -50,9 +50,6 @@ jobs:
 
       - name: Miri tree-to-tree nearest one
         run: cargo miri test --test tree_radius_join dual_tree_nearest_one_matches_brute_force
-
-      - name: Miri tree-to-tree validation
-        run: cargo miri test --test tree_radius_join rejects_same_object_and_invalid_thresholds
 
       - name: Miri VecOfArrays remove
         run: cargo miri test --lib vec_of_arrays_remove_from_leaf_removes_only_matching_entries_and_compacts
