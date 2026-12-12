@@ -1,0 +1,26 @@
+[book]
+title = "Kiddo"
+authors = ["The Kiddo contributors"]
+description = "Use and tune Kiddo, a high-performance k-d tree library for Rust, with guides, examples, and internals."
+language = "en"
+src = "src"
+
+[rust]
+edition = "2021"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/sdd-org/kiddo"
+edit-url-template = "https://github.com/sdd-org/kiddo/edit/master/docs/book/{path}"
+site-url = "/kiddo/book/"
+admonitions = true
+
+[output.html.search]
+use-boolean-and = true
+
+[output.html.fold]
+enable = true
+level = 0
