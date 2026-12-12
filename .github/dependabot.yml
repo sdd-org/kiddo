@@ -31,8 +31,12 @@ updates:
         patterns:
           - "*"
     ignore:
+      - dependency-name: criterion
+        versions: [">=0.8.0"]
       - dependency-name: generator
         versions: [">=0.8.12"]
+      - dependency-name: las
+        versions: [">=0.9.6"]
       - dependency-name: ordered-float
         versions: [">=5.5.0"]
       - dependency-name: sorted-vec

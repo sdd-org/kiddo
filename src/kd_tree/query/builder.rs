@@ -1371,6 +1371,11 @@ where
 /// - [`best_n_within`](Self::best_n_within)`(...)` returns
 ///   `BinaryHeap<BestQueryResultItem<...>>`.
 ///
+/// [`checked`](Self::checked) is a fallible terminal
+/// form for nearest-neighbour queries. It returns
+/// `Option<QueryResultItem<...>>`, yielding `Some` for a non-empty tree and
+/// `None` for an empty tree.
+///
 /// [`iter`](Self::iter) and [`visit`](Self::visit) are streaming terminal
 /// forms for Cartesian [`within`](Self::within)`(...)` queries after
 /// [`unsorted`](Self::unsorted) has been selected:
@@ -3737,6 +3742,31 @@ where
             self.radius,
         )
     }
+
+    /// Executes the nearest-neighbour query, returning `None` if the tree is empty.
+    ///
+    /// For a non-empty tree this returns `Some` containing exactly the same
+    /// [`QueryResultItem`] as [`execute`](Self::execute). For an empty tree there
+    /// is no nearest neighbour, so it returns `None` rather than the default item
+    /// and maximum distance produced by [`execute`](Self::execute).
+    ///
+    /// This method is also available after [`approx`](Self::approx).
+    #[inline]
+    pub fn checked(self) -> Option<<Self as ExecuteQueryBuilder>::Output>
+    where
+        Self: ExecuteQueryBuilder,
+        A: Axis<Coord = A> + 'static,
+        T: Content,
+        SS: StemStrategy,
+        LS: LeafStrategy<A, T, SS, K, B>,
+        Tree: KdTreeAccessor<A, T, SS, LS, K, B>,
+    {
+        if self.tree.size() == 0 {
+            None
+        } else {
+            Some(self.execute())
+        }
+    }
 }
 
 impl<
@@ -3793,6 +3823,64 @@ where
     #[inline]
     fn approx(self) -> Self::Output {
         self.approx_impl()
+    }
+}
+
+impl<
+        'a,
+        Tree,
+        A: Copy,
+        T,
+        SS,
+        LS,
+        D,
+        Pj,
+        const SORTED: bool,
+        const EXCLUSIVE: bool,
+        const K: usize,
+        const B: usize,
+    >
+    QueryBuilder<
+        'a,
+        Tree,
+        A,
+        T,
+        SS,
+        LS,
+        SelectedMetric<D>,
+        ApproxNearestOneState,
+        CartesianSpace,
+        Pj,
+        SORTED,
+        EXCLUSIVE,
+        K,
+        B,
+    >
+where
+    D: DistanceMetric<A>,
+{
+    /// Executes the approximate nearest-neighbour query, returning `None` if the
+    /// tree is empty.
+    ///
+    /// For a non-empty tree this returns `Some` containing exactly the same
+    /// [`QueryResultItem`] as [`execute`](Self::execute). For an empty tree there
+    /// is no nearest neighbour, so it returns `None` rather than the default item
+    /// and maximum distance produced by [`execute`](Self::execute).
+    #[inline]
+    pub fn checked(self) -> Option<<Self as ExecuteQueryBuilder>::Output>
+    where
+        Self: ExecuteQueryBuilder,
+        A: Axis<Coord = A> + 'static,
+        T: Content,
+        SS: StemStrategy,
+        LS: LeafStrategy<A, T, SS, K, B>,
+        Tree: KdTreeAccessor<A, T, SS, LS, K, B>,
+    {
+        if self.tree.size() == 0 {
+            None
+        } else {
+            Some(self.execute())
+        }
     }
 }
 
@@ -5996,6 +6084,116 @@ mod tests {
                 .execute(),
             Vec::new()
         );
+    }
+
+    #[test]
+    fn checked_returns_none_for_empty_tree() {
+        let entries: [(u32, [f64; 2]); 0] = [];
+        let tree = WrapTree::new_from_entries(&entries).unwrap();
+        let query = [0.25, 0.2];
+        let box_size = [1.0, 1.0];
+
+        assert!(tree
+            .query(&query)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .checked()
+            .is_none());
+        assert!(tree
+            .query(&query)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .approx()
+            .checked()
+            .is_none());
+        assert!(tree
+            .query(&query)
+            .periodic_boundary_condition(&box_size)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .checked()
+            .is_none());
+    }
+
+    #[test]
+    fn checked_matches_nearest_one_for_non_empty_tree() {
+        let entries = [(1u32, [0.0, 0.0]), (2, [1.0, 1.0]), (3, [0.2, 0.1])];
+        let tree = WrapTree::new_from_entries(&entries).unwrap();
+        let query = [0.25, 0.15];
+
+        let builder = tree.query(&query).nearest_one::<SquaredEuclidean<f64>>();
+        let checked = builder.checked().unwrap();
+        let expected = builder.execute();
+        assert_eq!(checked.point, expected.point);
+        assert_eq!(checked.item, expected.item);
+        assert_eq!(checked.distance, expected.distance);
+        assert_eq!(checked.item, 3);
+
+        let approximate = tree
+            .query(&query)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .approx();
+        let checked = approximate.checked().unwrap();
+        let expected = approximate.execute();
+        assert_eq!(checked.point, expected.point);
+        assert_eq!(checked.item, expected.item);
+        assert_eq!(checked.distance, expected.distance);
+    }
+
+    #[test]
+    fn checked_matches_periodic_nearest_one() {
+        let entries = [(1u32, [0.95, 0.5]), (2, [0.40, 0.5])];
+        let tree = WrapTree::new_from_entries(&entries).unwrap();
+        let query = [0.05, 0.5];
+        let box_size = [1.0, 1.0];
+
+        let builder = tree
+            .query(&query)
+            .periodic_boundary_condition(&box_size)
+            .nearest_one::<SquaredEuclidean<f64>>();
+        let checked = builder.checked().unwrap();
+        let expected = builder.execute();
+        assert_eq!(checked.item, expected.item);
+        assert_eq!(checked.distance, expected.distance);
+        assert_eq!(checked.item, 1);
+
+        let projected = tree
+            .query(&query)
+            .periodic_boundary_condition(&box_size)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .without_items()
+            .checked()
+            .unwrap();
+        assert_eq!(projected.item, ());
+        assert_eq!(projected.point, ());
+        assert!((projected.distance - expected.distance).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn checked_respects_result_projection() {
+        let entries = [(1u32, [0.0, 0.0]), (2, [1.0, 1.0]), (3, [0.2, 0.1])];
+        let tree = WrapTree::new_from_entries(&entries).unwrap();
+        let query = [0.25, 0.15];
+
+        let builder = tree
+            .query(&query)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .with_points()
+            .without_items();
+        let checked = builder.checked().unwrap();
+        let expected = builder.execute();
+        assert_eq!(checked.item, ());
+        assert_eq!(checked.point, expected.point);
+        assert_eq!(checked.distance, expected.distance);
+
+        let approximate = tree
+            .query(&query)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .approx()
+            .with_points()
+            .without_items();
+        let checked = approximate.checked().unwrap();
+        let expected = approximate.execute();
+        assert_eq!(checked.item, ());
+        assert_eq!(checked.point, expected.point);
+        assert_eq!(checked.distance, expected.distance);
     }
 
     #[cfg(feature = "rkyv_08")]

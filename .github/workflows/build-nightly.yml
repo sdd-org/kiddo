@@ -60,7 +60,7 @@ jobs:
         run: bash .github/scripts/prepare-example-artifacts.sh
 
       - name: Clippy (Nightly)
-        uses: LoliGothick/clippy-check@a8a076edc0652737de854bad263a32e29de0f974
+        uses: LoliGothick/clippy-check@bec77d8537b534475fa39bc7af7dfa9ba95bbb82
         if: github.actor != 'dependabot[bot]'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

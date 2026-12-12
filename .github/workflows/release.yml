@@ -1,21 +1,23 @@
 name: Release and Publish
 
 on:
-  pull_request_target:
-    types:
-      - closed
+  push:
+    branches:
+      - master
+      - v5.x.x
+    paths:
+      - Cargo.toml
 
 jobs:
   release-and-publish:
-    if: ${{ github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'release') && (github.event.pull_request.base.ref == 'master' || github.event.pull_request.base.ref == 'v5.x.x') }}
     runs-on: ubuntu-latest
     env:
       RELEASE_PLZ_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}
     steps:
+      # Use the push event's commit, even if the branch has moved since dispatch.
       - uses: actions/checkout@v7
         with:
           show-progress: false
-          ref: ${{ github.event.pull_request.base.ref }}
           fetch-depth: 0
           token: ${{ env.RELEASE_PLZ_TOKEN }}
 
