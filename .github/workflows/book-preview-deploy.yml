@@ -21,14 +21,34 @@ jobs:
     steps:
       - name: Get pull request number
         id: pr
-        env:
-          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
-        run: |
-          if [ -z "${PR_NUMBER}" ]; then
-            echo "No pull request found for this workflow run" >&2
-            exit 1
-          fi
-          echo "number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = context.payload.workflow_run
+            const direct = run.pull_requests?.[0]?.number
+            if (direct) {
+              core.setOutput('number', direct)
+              return
+            }
+            const headOwner = run.head_repository?.owner?.login
+            const headBranch = run.head_branch
+            if (!headOwner || !headBranch) {
+              core.setFailed('Could not resolve the pull request for this workflow run')
+              return
+            }
+            const { owner, repo } = context.repo
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              head: `${headOwner}:${headBranch}`,
+            })
+            const pr = prs.find((candidate) => candidate.head.sha === run.head_sha) ?? prs[0]
+            if (!pr) {
+              core.setFailed('Could not find an open pull request for this workflow run')
+              return
+            }
+            core.setOutput('number', pr.number)
 
       - uses: actions/checkout@v7
 
