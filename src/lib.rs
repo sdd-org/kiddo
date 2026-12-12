@@ -8,7 +8,7 @@
 #![warn(missing_docs)]
 #![warn(rustdoc::broken_intra_doc_links)]
 #![warn(rustdoc::private_intra_doc_links)]
-#![doc(html_root_url = "https://docs.rs/kiddo/6.3.2")]
+#![doc(html_root_url = "https://docs.rs/kiddo/6.4.0")]
 #![doc(issue_tracker_base_url = "https://github.com/sdd-org/kiddo/issues/")]
 #![allow(clippy::pointers_in_nomem_asm_block)]
 #![allow(clippy::too_many_arguments)]
@@ -115,7 +115,7 @@
 //! Add `kiddo` to `Cargo.toml`
 //! ```toml
 //! [dependencies]
-//! kiddo = "6.3.2"
+//! kiddo = "6.4.0"
 //! ```
 //!
 //! ## Usage
@@ -355,13 +355,21 @@ pub type VecOfArenas<A, T, const K: usize, const B: usize> =
 pub type VecOfArrays<A, T, const K: usize, const B: usize> =
     leaf_strategies::VecOfArrays<A, T, K, B>;
 
+#[doc(hidden)]
+pub type FlatVecTree<AX, T, SS, const K: usize, const B: usize> =
+    KdTree<AX, T, SS, FlatVec<AX, T, K, B>, K, B>;
+#[doc(hidden)]
+pub type VecOfArenasTree<AX, T, SS, const K: usize, const B: usize> =
+    KdTree<AX, T, SS, VecOfArenas<AX, T, K, B>, K, B>;
+#[doc(hidden)]
+pub type VecOfArraysTree<AX, T, SS, const K: usize, const B: usize> =
+    KdTree<AX, T, SS, VecOfArrays<AX, T, K, B>, K, B>;
+
 /// Convenience type alias for recommended default params for an immutable KdTree
-pub type ImmutableKdTree<AX, const K: usize> =
-    KdTree<AX, u32, Eytzinger, VecOfArenas<AX, u32, K, 32>, K, 32>;
+pub type ImmutableKdTree<AX, const K: usize> = VecOfArenasTree<AX, u32, Eytzinger, K, 32>;
 
 /// Convenience type alias for recommended default params for a mutable KdTree
-pub type MutableKdTree<AX, const K: usize> =
-    KdTree<AX, u32, Eytzinger, VecOfArrays<AX, u32, K, 32>, K, 32>;
+pub type MutableKdTree<AX, const K: usize> = VecOfArraysTree<AX, u32, Eytzinger, K, 32>;
 
 pub mod huge_pages;
 
