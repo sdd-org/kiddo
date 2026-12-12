@@ -46,7 +46,7 @@ jobs:
         run: cargo miri test --test scalar_off_restore
 
       - name: Miri mirror selection
-        run: cargo miri test --lib test_mirror_select_nth_unstable_by
+        run: cargo miri test --lib test_mirror_select_nth_unstable_by_miri
 
       - name: Miri tree-to-tree nearest one
         run: cargo miri test --test tree_radius_join dual_tree_nearest_one_matches_brute_force

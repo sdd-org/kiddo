@@ -709,6 +709,7 @@ impl<T> Drop for CopyOnDrop<T> {
     }
 }
 
+#[cfg_attr(miri, ignore)]
 #[test]
 fn test_mirror_select_nth_unstable_by() {
     use core::cmp::Ordering::{Equal, Greater, Less};
@@ -794,6 +795,80 @@ fn test_mirror_select_nth_unstable_by() {
         for i in 0..v.len() {
             assert_eq!(v[i], i as i32);
             assert_eq!(w[i], 1_000_000 - 499 + i as i32);
+        }
+    }
+}
+
+#[cfg(miri)]
+#[test]
+fn test_mirror_select_nth_unstable_by_miri() {
+    use core::cmp::Ordering::{Equal, Greater, Less};
+    use rand::prelude::IndexedRandom;
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
+
+    const LEN: usize = 16;
+
+    let mut rng = StdRng::seed_from_u64(0x5eed_fade);
+
+    let mut orig = [0; LEN];
+    let mut orig_mirror = [0; LEN];
+
+    for &modulus in &[5, 1000] {
+        for _ in 0..2 {
+            for i in 0..LEN {
+                orig[i] = rng.random::<i32>() % modulus;
+                orig_mirror[i] = 1_000_000 - orig[i];
+            }
+
+            for pivot in 0..LEN {
+                let mut v = orig;
+                let mut w = orig_mirror;
+                mirror_select_nth_unstable_by(&mut v, &mut w, pivot, |a, b| a.cmp(b));
+
+                for l in 0..pivot {
+                    assert!(v[l] <= v[pivot]);
+                }
+                for r in (pivot + 1)..LEN {
+                    assert!(v[pivot] <= v[r]);
+                }
+                for i in 0..LEN {
+                    assert_eq!(1_000_000 - w[i], v[i]);
+                }
+            }
+
+            let sort_descending_comparator = |a: &i32, b: &i32| b.cmp(a);
+            for pivot in 0..LEN {
+                let mut v = orig;
+                let mut w = orig_mirror;
+                mirror_select_nth_unstable_by(&mut v, &mut w, pivot, sort_descending_comparator);
+
+                for i in 0..pivot {
+                    for j in pivot..LEN {
+                        assert!(v[j] <= v[i]);
+                    }
+                    assert_eq!(1_000_000 - w[i], v[i]);
+                }
+            }
+        }
+    }
+
+    const RANDOM_LEN: usize = 32;
+    let mut v = [0; RANDOM_LEN];
+    let mut w = [0; RANDOM_LEN];
+    for i in 0..RANDOM_LEN {
+        v[i] = i as i32;
+        w[i] = 1_000_000 - v[i];
+    }
+
+    for pivot in [0, 1, 7, 15, 31] {
+        let mut target = v;
+        let mut mirror = w;
+        mirror_select_nth_unstable_by(&mut target, &mut mirror, pivot, |_, _| {
+            *[Less, Equal, Greater].choose(&mut rng).unwrap()
+        });
+        for i in 0..RANDOM_LEN {
+            assert_eq!(1_000_000 - mirror[i], target[i]);
         }
     }
 }
