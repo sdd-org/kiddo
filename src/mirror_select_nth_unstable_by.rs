@@ -871,4 +871,23 @@ fn test_mirror_select_nth_unstable_by_miri() {
             assert_eq!(1_000_000 - mirror[i], target[i]);
         }
     }
+
+    const BLOCK_LEN: usize = 300;
+    let mut v = [0; BLOCK_LEN];
+    let mut w = [0; BLOCK_LEN];
+    for i in 0..BLOCK_LEN {
+        v[i] = i as i32;
+        w[i] = 1_000_000 - v[i];
+    }
+
+    for pivot in [0, 128, 150, 299] {
+        let mut target = v;
+        let mut mirror = w;
+        mirror_select_nth_unstable_by(&mut target, &mut mirror, pivot, |_, _| {
+            *[Less, Equal, Greater].choose(&mut rng).unwrap()
+        });
+        for i in 0..BLOCK_LEN {
+            assert_eq!(1_000_000 - mirror[i], target[i]);
+        }
+    }
 }
