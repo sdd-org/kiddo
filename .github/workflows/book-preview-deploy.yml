@@ -10,45 +10,60 @@ permissions:
   contents: write
   pull-requests: write
 
+# One deploy per PR branch at a time. A newer deploy replacing a pending one for
+# the same branch is fine. Races with other gh-pages writers are handled by
+# retrying in gh-pages-publish.sh.
 concurrency:
-  group: book-gh-pages
+  group: book-preview-deploy-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   deploy:
-    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    # Fork artifacts require a trusted PR author before download or publication.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Get pull request number
+      - name: Resolve and authorize pull request
         id: pr
         uses: actions/github-script@v9
         with:
           script: |
-            const run = context.payload.workflow_run
-            const direct = run.pull_requests?.[0]?.number
-            if (direct) {
-              core.setOutput('number', direct)
-              return
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            let number = run.pull_requests?.[0]?.number;
+            if (!number) {
+              // Fork workflow runs can omit pull_requests; resolve through GitHub.
+              const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner, repo, commit_sha: run.head_sha, per_page: 100,
+              });
+              const matches = prs.filter(pr =>
+                pr.head.repo?.full_name === run.head_repository.full_name &&
+                pr.head.ref === run.head_branch && pr.head.sha === run.head_sha
+              );
+              if (matches.length !== 1) {
+                core.setFailed('Could not uniquely resolve the preview pull request');
+                return;
+              }
+              number = matches[0].number;
             }
-            const headOwner = run.head_repository?.owner?.login
-            const headBranch = run.head_branch
-            if (!headOwner || !headBranch) {
-              core.setFailed('Could not resolve the pull request for this workflow run')
-              return
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (pr.base.repo.full_name !== `${owner}/${repo}` ||
+                pr.head.repo?.full_name !== run.head_repository.full_name ||
+                pr.head.ref !== run.head_branch || pr.head.sha !== run.head_sha) {
+              core.setFailed('Preview run does not match the current pull request head');
+              return;
             }
-            const { owner, repo } = context.repo
-            const prs = await github.paginate(github.rest.pulls.list, {
-              owner,
-              repo,
-              state: 'open',
-              head: `${headOwner}:${headBranch}`,
-            })
-            const pr = prs.find((candidate) => candidate.head.sha === run.head_sha) ?? prs[0]
-            if (!pr) {
-              core.setFailed('Could not find an open pull request for this workflow run')
-              return
+            const trusted = ['COLLABORATOR', 'MEMBER', 'OWNER'];
+            if (pr.head.repo.full_name !== `${owner}/${repo}` &&
+                !trusted.includes(pr.author_association)) {
+              core.setFailed(`Fork preview requires COLLABORATOR, MEMBER, or OWNER; author is ${pr.author_association}`);
+              return;
             }
-            core.setOutput('number', pr.number)
+            core.setOutput('number', String(pr.number));
 
       - uses: actions/checkout@v7
 
@@ -60,26 +75,52 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: preview
 
+      # The PR may have closed while the preview was building. Each publish
+      # attempt checks that it is still open, so a late deploy cannot recreate a
+      # preview that cleanup has already removed.
       - name: Publish preview to gh-pages
+        id: publish
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          git fetch origin gh-pages
-          rm -rf .book-pages
-          git worktree add .book-pages origin/gh-pages
-          target=".book-pages/book/pr-preview/pr-${{ steps.pr.outputs.number }}"
-          rm -rf "${target}"
-          mkdir -p "${target}"
-          cp -a preview/. "${target}/"
-          git -C .book-pages config user.name "github-actions[bot]"
-          git -C .book-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C .book-pages add "book/pr-preview/pr-${{ steps.pr.outputs.number }}"
-          if git -C .book-pages diff --cached --quiet; then
-            echo "No preview changes to publish"
+          # shellcheck disable=SC2016 # expanded by the inner bash on each attempt
+          .github/scripts/gh-pages-publish.sh .book-pages "book: publish preview for PR #${PR_NUMBER}" bash -c '
+            set -euo pipefail
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .state)
+            if [ "${state}" != "open" ]; then
+              echo "PR #${PR_NUMBER} is ${state}; not publishing preview"
+              exit 78
+            fi
+            target="book/pr-preview/pr-${PR_NUMBER}"
+            rm -rf "${target}"
+            mkdir -p "${target}"
+            cp -a "${GITHUB_WORKSPACE}/preview/." "${target}/"
+          '
+
+      # Closes the remaining window: if the PR closed after the last state check
+      # but cleanup ran before this push landed, remove the preview here.
+      - name: Remove preview if PR closed during publish
+        id: recheck
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .state)
+          echo "state=${state}" >> "$GITHUB_OUTPUT"
+          if [ "${state}" = "open" ]; then
             exit 0
           fi
-          git -C .book-pages commit -m "book: publish preview for PR #${{ steps.pr.outputs.number }}"
-          git -C .book-pages push origin HEAD:gh-pages
+          # shellcheck disable=SC2016 # expanded by the inner bash on each attempt
+          .github/scripts/gh-pages-publish.sh .book-pages "book: remove preview for PR #${PR_NUMBER}" bash -c '
+            set -euo pipefail
+            target="book/pr-preview/pr-${PR_NUMBER}"
+            if [ ! -d "${target}" ]; then
+              exit 78
+            fi
+            rm -rf "${target}"
+          '
 
       - name: Comment preview link
+        if: steps.recheck.outputs.state == 'open'
         uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
@@ -103,6 +144,7 @@ jobs:
             }
 
       - name: Add preview link to run summary
+        if: steps.recheck.outputs.state == 'open'
         run: |
           echo "### Book preview" >> "$GITHUB_STEP_SUMMARY"
           echo "[Open preview](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/book/pr-preview/pr-${{ steps.pr.outputs.number }}/)" >> "$GITHUB_STEP_SUMMARY"
