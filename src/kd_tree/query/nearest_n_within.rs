@@ -61,13 +61,15 @@ where
 
         match LS::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves.leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves.leaf_arena_unchecked(leaf_idx) };
                 nearest_n_within_with_query_wide_arena::<A, T, D, E, R, EXCLUSIVE, K>(
                     &arena, query_wide, max_dist, results,
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves.leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves.leaf_view_unchecked(leaf_idx) };
                 nearest_n_within_with_query_wide::<A, T, D, E, R, EXCLUSIVE, K, B>(
                     &leaf, query_wide, max_dist, results,
                 );

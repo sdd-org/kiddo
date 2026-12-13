@@ -101,12 +101,39 @@ where
         self.leaf_extents.len()
     }
 
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_view_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
+    }
+
     fn leaf_len(&self, leaf_idx: usize) -> usize {
+        let (start, end) = self.leaf_extents[leaf_idx];
+        (end - start) as usize
+    }
+
+    unsafe fn leaf_len_unchecked(&self, leaf_idx: usize) -> usize {
         let (start, end) = unsafe { *self.leaf_extents.get_unchecked(leaf_idx) };
         (end - start) as usize
     }
 
     fn leaf_view(&self, leaf_idx: usize) -> LeafView<'_, AX, T, K, B> {
+        let (start, end) = self.leaf_extents[leaf_idx];
+        let start = start as usize;
+        let end = end as usize;
+
+        let leaf_points_view = array_init::array_init(|i| &self.leaf_points[i][start..end]);
+
+        let leaf_items_view = &self.leaf_items[start..end];
+
+        LeafView::new(leaf_points_view, leaf_items_view)
+    }
+
+    unsafe fn leaf_view_unchecked(&self, leaf_idx: usize) -> LeafView<'_, AX, T, K, B> {
         let (start, end) = unsafe { *self.leaf_extents.get_unchecked(leaf_idx) };
         let start = start as usize;
         let end = end as usize;
@@ -121,6 +148,25 @@ where
     }
 
     fn replace_item_in_leaf(
+        &mut self,
+        leaf_idx: usize,
+        point: &[AX; K],
+        old_item: T,
+        new_item: T,
+    ) -> bool
+    where
+        T: PartialEq,
+    {
+        <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_view(self, leaf_idx);
+        // SAFETY: checked view access validated the index and the backing slice ranges.
+        unsafe {
+            <Self as LeafStrategy<AX, T, SS, K, B>>::replace_item_in_leaf_unchecked(
+                self, leaf_idx, point, old_item, new_item,
+            )
+        }
+    }
+
+    unsafe fn replace_item_in_leaf_unchecked(
         &mut self,
         leaf_idx: usize,
         point: &[AX; K],
@@ -168,7 +214,22 @@ where
         self.leaf_extents.len()
     }
 
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_view_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
+    }
+
     fn leaf_len(&self, leaf_idx: usize) -> usize {
+        let extent = &self.leaf_extents[leaf_idx];
+        extent.1.to_native() as usize - extent.0.to_native() as usize
+    }
+
+    unsafe fn leaf_len_unchecked(&self, leaf_idx: usize) -> usize {
         let extent = unsafe { self.leaf_extents.get_unchecked(leaf_idx) };
         let start = extent.0.to_native() as usize;
         let end = extent.1.to_native() as usize;
@@ -176,6 +237,24 @@ where
     }
 
     fn leaf_view(&self, leaf_idx: usize) -> LeafView<'_, AX, T, K, B> {
+        let extent = &self.leaf_extents[leaf_idx];
+        let start = extent.0.to_native() as usize;
+        let end = extent.1.to_native() as usize;
+
+        let leaf_points_view = array_init::array_init(|i| {
+            crate::rkyv::utils::transform_slice::<AX, _>(
+                self.leaf_points[i].as_slice().get(start..end).unwrap(),
+            )
+        });
+
+        let leaf_items_view = crate::rkyv::utils::transform_slice::<T, _>(
+            self.leaf_items.as_slice().get(start..end).unwrap(),
+        );
+
+        LeafView::new(leaf_points_view, leaf_items_view)
+    }
+
+    unsafe fn leaf_view_unchecked(&self, leaf_idx: usize) -> LeafView<'_, AX, T, K, B> {
         let extent = unsafe { self.leaf_extents.get_unchecked(leaf_idx) };
         let start = extent.0.to_native() as usize;
         let end = extent.1.to_native() as usize;
@@ -215,22 +294,22 @@ where
 
     fn append_leaf(&mut self, leaf_points: &[&[AX]; K], leaf_items: &[T]) {
         let chunk_length = leaf_items.len();
-
-        debug_assert!(leaf_points[0].len() == chunk_length);
-        for d in leaf_points.iter() {
-            debug_assert!(d.len() == chunk_length);
-        }
-
-        self.leaf_extents.push((
-            self.leaf_items.len() as u32,
-            (self.leaf_items.len() + chunk_length) as u32,
-        ));
+        assert!(
+            leaf_points
+                .iter()
+                .all(|points| points.len() == chunk_length),
+            "coordinate and item lengths differ"
+        );
+        let start = u32::try_from(self.leaf_items.len()).expect("FlatVec extent exceeds u32");
+        let end = start
+            .checked_add(u32::try_from(chunk_length).expect("FlatVec leaf exceeds u32"))
+            .expect("FlatVec extent exceeds u32");
 
         for dim in 0..K {
-            self.leaf_points[dim].extend_from_slice(&leaf_points[dim][..chunk_length]);
+            self.leaf_points[dim].extend_from_slice(leaf_points[dim]);
         }
-        self.leaf_items
-            .extend_from_slice(&leaf_items[..chunk_length]);
+        self.leaf_items.extend_from_slice(leaf_items);
+        self.leaf_extents.push((start, end));
     }
 }
 
