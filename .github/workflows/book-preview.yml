@@ -1,0 +1,59 @@
+name: Book preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "Cargo.toml"
+      - "docs/book/**"
+      - ".github/workflows/book-preview.yml"
+      - ".github/workflows/book-preview-deploy.yml"
+      - ".github/workflows/book-preview-cleanup.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MDBOOK_VERSION: "0.5.4"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install mdBook
+        run: |
+          curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf -y | sh
+          rustup update
+          cargo install --version "${MDBOOK_VERSION}" mdbook
+
+      - name: Read crate version
+        id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          echo "value=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Build library for book tests
+        env:
+          CARGO_TARGET_DIR: target/mdbook-test
+        run: cargo build --lib
+
+      - name: Test book
+        run: mdbook test docs/book -L target/mdbook-test/debug/deps
+
+      - name: Build book preview
+        env:
+          MDBOOK_BOOK__TITLE: Kiddo v${{ steps.version.outputs.value }} preview PR #${{ github.event.pull_request.number }}
+          MDBOOK_OUTPUT__HTML__SITE_URL: /kiddo/book/pr-preview/pr-${{ github.event.pull_request.number }}/
+        run: mdbook build docs/book
+
+      - name: Upload book preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: book-preview
+          path: docs/book/book
+          retention-days: 7
