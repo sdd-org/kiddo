@@ -313,7 +313,20 @@ jobs:
             exit 0
           fi
           git -C .benchmark-pages commit -m "benchmark: publish ${{ needs.benchmark.outputs.ref_name }} ${{ needs.benchmark.outputs.run_sha }}"
-          git -C .benchmark-pages push origin HEAD:gh-pages
+          # Other workflows (book publishes and previews) also push to gh-pages
+          # and may have done so since the worktree was prepared. They write under
+          # book/, so rebasing onto the new tip does not conflict with this commit.
+          for attempt in 1 2 3 4 5; do
+            if git -C .benchmark-pages push origin HEAD:gh-pages; then
+              exit 0
+            fi
+            echo "Push to gh-pages rejected (attempt ${attempt}/5); rebasing and retrying" >&2
+            sleep $((attempt * 5))
+            git -C .benchmark-pages fetch origin gh-pages
+            git -C .benchmark-pages rebase origin/gh-pages
+          done
+          echo "Giving up after 5 attempts to push to gh-pages" >&2
+          exit 1
 
       - name: Update sticky PR comments
         if: needs.benchmark.outputs.ref_name != 'master'
