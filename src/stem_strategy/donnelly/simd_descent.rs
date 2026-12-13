@@ -198,7 +198,7 @@ macro_rules! impl_donnelly_simd_descent {
                 stems.truncate(ordering.stem_idx() + 1);
             }
 
-            fn get_leaf_idx<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
                 stems: &[A],
                 query: &[A; K],
                 max_stem_level: i32,

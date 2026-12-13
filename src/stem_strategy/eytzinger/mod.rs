@@ -98,6 +98,23 @@ impl<const PF1: isize, const PF2: isize> StemStrategy for EytzingerFlexPf<PF1, P
     }
 
     #[inline(always)]
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
+        stems: &[A],
+        query: &[A; K],
+        max_stem_level: i32,
+    ) -> usize {
+        let stems_ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
+        let mut strat = Self::new(stems_ptr);
+        while strat.level() <= max_stem_level {
+            // SAFETY: The caller guarantees valid stem indices and nonzero dimensions.
+            let pivot = unsafe { *stems.get_unchecked(strat.stem_idx()) };
+            let is_right = unsafe { *query.get_unchecked(strat.dim::<K>()) } >= pivot;
+            strat.traverse::<A, K>(is_right);
+        }
+        strat.leaf_idx()
+    }
+
+    #[inline(always)]
     fn stem_idx(&self) -> usize {
         self.stem_idx as usize
     }
