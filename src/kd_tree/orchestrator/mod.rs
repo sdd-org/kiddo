@@ -219,7 +219,8 @@ where
     /// Get the leaf index for a query (unmapped leaves)
     #[inline]
     fn get_leaf_idx_unmapped(&self, query: &[A; K]) -> usize {
-        SS::get_leaf_idx(self.stems(), query, self.max_stem_level())
+        // SAFETY: Construction establishes the tree's dimensions, layout, depth and stem padding.
+        unsafe { SS::get_leaf_idx_unchecked(self.stems(), query, self.max_stem_level()) }
     }
 
     /// Get the leaf index for a query (mapped leaves)
