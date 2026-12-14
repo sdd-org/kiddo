@@ -58,6 +58,23 @@ impl<const BH: usize> StemStrategy for DonnellyCore<BH> {
     }
 
     #[inline(always)]
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
+        stems: &[A],
+        query: &[A; K],
+        max_stem_level: i32,
+    ) -> usize {
+        let stems_ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
+        let mut strat = Self::new(stems_ptr);
+        while strat.level() <= max_stem_level {
+            // SAFETY: The caller guarantees valid stem indices and nonzero dimensions.
+            let pivot = unsafe { *stems.get_unchecked(strat.stem_idx()) };
+            let is_right = unsafe { *query.get_unchecked(strat.dim::<K>()) } >= pivot;
+            strat.traverse::<A, K>(is_right);
+        }
+        strat.leaf_idx()
+    }
+
+    #[inline(always)]
     fn stem_idx(&self) -> usize {
         self.stem_idx as usize
     }
@@ -526,14 +543,13 @@ impl<const BH: usize> DonnellyCore<BH> {
     ) {
         const BYTES_PER_LINE: usize = 64;
 
-        let base_ptr = unsafe {
-            stems_ptr
-                .as_ptr()
-                .add((next_base as usize) * A::VALUE_WIDTH_BYTES)
-        };
+        // Prefetch lookahead can extend beyond the stem allocation.
+        let base_ptr = stems_ptr
+            .as_ptr()
+            .wrapping_add((next_base as usize) * A::VALUE_WIDTH_BYTES);
 
         for i in 0..cache_line_count {
-            let ptr = unsafe { base_ptr.add(i * BYTES_PER_LINE) };
+            let ptr = base_ptr.wrapping_add(i * BYTES_PER_LINE);
             unsafe { prefetch_t1(ptr) };
         }
     }
@@ -925,10 +941,15 @@ pub(crate) fn get_leaf_idx_block4_block_dim<A: Axis<Coord = A>, const K: usize>(
     leaf_idx
 }
 
+/// Inspect unchecked leaf descent in assembly.
+///
+/// # Safety
+///
+/// The inputs must satisfy [`StemStrategy::get_leaf_idx_unchecked`].
 #[cfg(feature = "cargo_asm")]
 #[inline(never)]
 #[unsafe(no_mangle)]
-pub fn donnelly_get_leaf_idx_block3_f64_k3_cargo_asm_hook(
+pub unsafe fn donnelly_get_leaf_idx_block3_f64_k3_cargo_asm_hook(
     stems: &[f64],
     query: &[f64; 3],
     max_stem_level: i32,
@@ -936,10 +957,15 @@ pub fn donnelly_get_leaf_idx_block3_f64_k3_cargo_asm_hook(
     get_leaf_idx_block3(stems, query, max_stem_level)
 }
 
+/// Inspect unchecked leaf descent in assembly.
+///
+/// # Safety
+///
+/// The inputs must satisfy [`StemStrategy::get_leaf_idx_unchecked`].
 #[cfg(feature = "cargo_asm")]
 #[inline(never)]
 #[unsafe(no_mangle)]
-pub fn donnelly_get_leaf_idx_block4_f32_k3_cargo_asm_hook(
+pub unsafe fn donnelly_get_leaf_idx_block4_f32_k3_cargo_asm_hook(
     stems: &[f32],
     query: &[f32; 3],
     max_stem_level: i32,
@@ -989,14 +1015,7 @@ mod tests {
         query: &[f64; K],
         max_stem_level: i32,
     ) -> usize {
-        let stems_ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
-        let mut strat = DonnellyCore::<BH>::new(stems_ptr);
-        while strat.level() <= max_stem_level {
-            let pivot = unsafe { *stems.get_unchecked(strat.stem_idx()) };
-            let is_right = unsafe { *query.get_unchecked(strat.dim::<K>()) } >= pivot;
-            strat.traverse::<f64, K>(is_right);
-        }
-        strat.leaf_idx()
+        DonnellyCore::<BH>::get_leaf_idx(stems, query, max_stem_level)
     }
 
     fn block_dim_scalar_leaf_idx<const BH: usize, const K: usize>(
@@ -1008,8 +1027,8 @@ mod tests {
         let mut strat = DonnellyCore::<BH>::new(stems_ptr);
         while strat.level() <= max_stem_level {
             let dim = strat.level() as usize / BH % K;
-            let pivot = unsafe { *stems.get_unchecked(strat.stem_idx()) };
-            let is_right = unsafe { *query.get_unchecked(dim) } >= pivot;
+            let pivot = stems[strat.stem_idx()];
+            let is_right = query[dim] >= pivot;
             strat.traverse::<f64, K>(is_right);
         }
         strat.leaf_idx()

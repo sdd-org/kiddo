@@ -739,7 +739,7 @@ macro_rules! impl_cyclic_simd_full {
                 stems.truncate(ordering.stem_idx() + 1);
             }
 
-            fn get_leaf_idx<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
                 stems: &[A],
                 query: &[A; K],
                 max_stem_level: i32,

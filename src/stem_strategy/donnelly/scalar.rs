@@ -102,7 +102,7 @@ impl<const BH: usize> StemStrategy for Donnelly<BH> {
     }
 
     #[inline(always)]
-    fn get_leaf_idx<A: Axis<Coord = A>, const K: usize>(
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
         stems: &[A],
         query: &[A; K],
         max_stem_level: i32,

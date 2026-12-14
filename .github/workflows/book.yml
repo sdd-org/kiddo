@@ -13,8 +13,11 @@ on:
 permissions:
   contents: write
 
+# Only master publishes use this group. A newer publish replacing a pending one is
+# fine because it carries newer content. Races with other gh-pages writers are
+# handled by retrying in gh-pages-publish.sh.
 concurrency:
-  group: book-gh-pages
+  group: book-publish
   cancel-in-progress: false
 
 jobs:
@@ -44,18 +47,10 @@ jobs:
 
       - name: Publish book to gh-pages
         run: |
-          git fetch origin gh-pages
-          rm -rf .book-pages
-          git worktree add .book-pages origin/gh-pages
-          mkdir -p .book-pages/book
-          find .book-pages/book -mindepth 1 -maxdepth 1 ! -name pr-preview -exec rm -rf {} +
-          cp -a docs/book/book/. .book-pages/book/
-          git -C .book-pages config user.name "github-actions[bot]"
-          git -C .book-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C .book-pages add book
-          if git -C .book-pages diff --cached --quiet; then
-            echo "No book changes to publish"
-            exit 0
-          fi
-          git -C .book-pages commit -m "book: publish ${GITHUB_SHA}"
-          git -C .book-pages push origin HEAD:gh-pages
+          # shellcheck disable=SC2016 # expanded by the inner bash on each attempt
+          .github/scripts/gh-pages-publish.sh .book-pages "book: publish ${GITHUB_SHA}" bash -c '
+            set -euo pipefail
+            mkdir -p book
+            find book -mindepth 1 -maxdepth 1 ! -name pr-preview -exec rm -rf {} +
+            cp -a "${GITHUB_WORKSPACE}/docs/book/book/." book/
+          '
