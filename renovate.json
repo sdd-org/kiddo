@@ -5,6 +5,11 @@
   "dependencyDashboard": {
     "enabled": false
   },
+  "configMigration": false,
+  "osvVulnerabilityAlerts": false,
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
   "packageRules": [
     {
       // Permit half <=2.4.1 which is required for the legacy `f16` feature
