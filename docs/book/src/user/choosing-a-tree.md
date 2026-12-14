@@ -4,20 +4,25 @@ This page helps you choose between an immutable and a mutable Kiddo tree.
 
 A k-d tree stores low-dimensional points in a tree so nearest-neighbour queries can skip most of the data. Kiddo has one generic [`KdTree`](https://docs.rs/kiddo/latest/kiddo/kd_tree/struct.KdTree.html) and two convenience aliases for the common cases: [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html) and [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html). They share the same query API, so the choice depends on how the tree is used after construction.
 
+An item is the payload stored with each point. Kiddo tree types combine a stem strategy for the internal structure with a leaf strategy for point storage. The convenience aliases choose both for you.
+
 [Choosing a metric](choosing-a-metric.md) is a separate decision. One tree can be queried with different metrics.
 
 ## Immutable or mutable
 
-| Need                                             | Use                                                                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Build once, then query many times                | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
-| Add, remove, or replace items after construction | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html)                                             |
-| Zero-copy read-only loading with `rkyv_08`       | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
-| Change points frequently                         | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html), or rebuild periodically from a fresh slice |
+| Need                                          | Use                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Build once, then query many times             | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
+| Add or remove points after construction       | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html)                                             |
+| Replace the item stored for an existing point | Either default alias with `replace_item`                                                                                  |
+| Zero-copy read-only loading with `rkyv_08`    | [`ImmutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.ImmutableKdTree.html)                                         |
+| Change points frequently                      | [`MutableKdTree`](https://docs.rs/kiddo/latest/kiddo/type.MutableKdTree.html), or rebuild periodically from a fresh slice |
 
 The `rkyv_08` feature can load a prebuilt tree from an archive without rebuilding it. Archived trees are read-only. `ImmutableKdTree` is the recommended starting point for this workflow, and a mutable tree can also be archived for query-only use.
 
 For read-heavy workloads, start with `ImmutableKdTree`. Bulk construction balances the tree and targets query performance.
+
+An immutable tree keeps its points fixed, but it can replace the item stored for an existing point with `replace_item` when its leaf strategy supports in-place replacement. The default `ImmutableKdTree` alias does. A custom leaf strategy may not support it.
 
 Mutable trees support insertion and removal. They do not continuously rebalance, although a stem strategy may rebuild a pathologically unbalanced layout. Under heavy growth or churn, periodic rebuilds from a fresh slice can be appropriate.
 
@@ -59,6 +64,30 @@ assert_eq!(tree.size(), 2);
 #     Ok(())
 # }
 ```
+
+An immutable tree can still replace the item stored for an existing point:
+
+```rust
+# extern crate kiddo;
+# fn main() -> Result<(), Box<dyn std::error::Error>> {
+use kiddo::{ImmutableKdTree, SquaredEuclidean};
+
+let entries = [(10u32, [0.0f64, 0.0]), (11, [1.0, 1.0])];
+let mut tree = ImmutableKdTree::<f64, 2>::new_from_entries(&entries)?;
+tree.replace_item(&[1.0, 1.0], 11, 99)?;
+
+let nearest = tree
+    .query(&[1.0, 1.0])
+    .nearest_one::<SquaredEuclidean<f64>>()
+    .execute();
+
+assert_eq!(nearest.item, 99);
+assert_eq!(tree.size(), 2);
+#     Ok(())
+# }
+```
+
+`replace_item` searches the leaf selected by `point` and swaps the first exact `(point, old_item)` match. It returns [`MutationError::EntryNotFound`](https://docs.rs/kiddo/latest/kiddo/kd_tree/enum.MutationError.html) if no exact match is present. The point coordinates and tree size stay unchanged. The tree structure stays fixed, so this does not add or remove points.
 
 ## Mutable trees
 
@@ -117,20 +146,30 @@ assert_eq!(a.item, b.item);
 
 ## Item types
 
-An item is the value stored with each point. The convenience aliases store `u32` items. To use `u64` items, choose the alias that matches whether the tree is immutable or mutable:
+The convenience aliases store `u32` items, which is the right choice for most trees. With `new_from_slice`, items are source indices, so `u16` covers up to 65,536 points. With `new_from_entries`, the item type is independent of point count.
+
+If memory or serialised size matters and you store up to 65,536 points, consider `u16`. A smaller item type can improve performance when more leaves fit in the CPU cache, though alignment can also make performance slightly worse. `u64` is available when you need it, but a tree with more than four billion items is unlikely, so capacity alone rarely calls for `u64`.
+
+To use `u16` or `u64` items, choose the leaf-strategy alias that matches whether the tree is immutable or mutable:
 
 ```rust
 # extern crate kiddo;
 # fn main() -> Result<(), kiddo::kd_tree::ConstructionError> {
 use kiddo::{Eytzinger, VecOfArenasTree, VecOfArraysTree};
 
+type ImmutableTreeU16 = VecOfArenasTree<f64, u16, Eytzinger, 2, 32>;
 type ImmutableTreeU64 = VecOfArenasTree<f64, u64, Eytzinger, 2, 32>;
+type MutableTreeU16 = VecOfArraysTree<f64, u16, Eytzinger, 2, 32>;
 type MutableTreeU64 = VecOfArraysTree<f64, u64, Eytzinger, 2, 32>;
+
+let points = [[0.0f64, 0.0], [1.0, 1.0]];
+let tree: ImmutableTreeU16 = ImmutableTreeU16::new_from_slice(&points)?;
+assert_eq!(tree.size(), 2);
 #     Ok(())
 # }
 ```
 
-The third parameter is the stem strategy. `Eytzinger` is a stem strategy. The alias fixes the leaf strategy: arenas for immutable trees, arrays for mutable trees. See the [`leaf_strategies`](https://docs.rs/kiddo/latest/kiddo/leaf_strategies/index.html) and [`stem_strategies`](https://docs.rs/kiddo/latest/kiddo/stem_strategies/index.html) modules for the underlying types.
+The third generic parameter is the stem strategy. The alias fixes the leaf strategy: arenas for immutable trees, arrays for mutable trees. See the [`leaf_strategies`](https://docs.rs/kiddo/latest/kiddo/leaf_strategies/index.html) and [`stem_strategies`](https://docs.rs/kiddo/latest/kiddo/stem_strategies/index.html) modules for the underlying types.
 
 ## Bucket capacity and unsplittable data
 

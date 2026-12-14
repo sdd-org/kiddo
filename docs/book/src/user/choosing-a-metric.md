@@ -167,6 +167,8 @@ assert_eq!(nearest.distance, 0.0_f64);
 # }
 ```
 
+Use a wider output when the distance calculation would overflow or lose precision. `SquaredEuclidean` on a fixed-point tree is one case. Squaring an `n`-bit fixed-point value can need up to `2n` bits, and Kiddo has no wider fixed-point output, so use `f32` or `f64`. Narrow coordinates are another case. An `f16` tree, or an `f32` tree with very small values, can underflow or accumulate error when squared in the coordinate type. In `SquaredEuclidean`, a wider output such as `f64` widens coordinates before subtraction and squaring. The `f16` coordinate type requires the non-default `f16` feature.
+
 For fixed-point coordinates, choose a supported output type, for example `f64`, and use that type for the metric parameter and radius. `Minkowski` requires a floating-point output type.
 
 ## Custom metrics
