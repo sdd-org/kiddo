@@ -1,8 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
+  "enabledManagers": ["custom.regex"],
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "packageRules": [
     {
       // Permit half <=2.4.1 which is required for the legacy `f16` feature
@@ -15,6 +17,18 @@
       "matchPackageNames": ["rkyv"],
       "matchCurrentValue": "0.7",
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the mdBook version used by the book workflows",
+      "managerFilePatterns": [".github/workflows/book*.yml"],
+      "matchStrings": [
+        "MDBOOK_VERSION:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "mdbook",
+      "datasourceTemplate": "crate"
     }
   ]
 }
