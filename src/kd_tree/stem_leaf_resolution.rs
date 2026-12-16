@@ -10,8 +10,8 @@ use super::{
 ///
 /// Different variants optimize for different tree usage patterns:
 /// - `Arithmetic`: For immutable trees where all leaves are at the same depth
-/// - `Pristine`: For mutable trees that haven't had structural mutations yet
-/// - `Mapped`: For mutable trees after leaf splits/merges have occurred
+/// - `Pristine`: For mutable trees with an arithmetic-compatible initial layout
+/// - `Mapped`: For irregular initial layouts or mutable trees after leaf splits
 #[cfg_attr(
     feature = "rkyv_08",
     derive(rkyv_08::Archive, rkyv_08::Serialize, rkyv_08::Deserialize)
@@ -36,17 +36,18 @@ pub enum OwnedStemLeafResolution {
         /// how many leaves there are
         leaf_count: usize,
     },
-    /// Mutable strategies in pristine state: no structural mutations yet.
+    /// Mutable strategies with an arithmetic-compatible layout.
     ///
-    /// Uses arithmetic resolution like `Arithmetic`, but can transition
-    /// to `Mapped` when the first leaf split/merge occurs.
+    /// Inserts, removals and item replacements retain arithmetic resolution
+    /// while the topology is unchanged. The first successful leaf split
+    /// transitions to `Mapped`; a rebuild can restore `Pristine`.
     Pristine {
         /// initial stem depth
         stems_depth: usize,
         /// how many leaves there are initially
         leaf_count: usize,
     },
-    /// Mutable strategies after structural mutations (split/merge).
+    /// Irregular initial layouts or mutable strategies after a leaf split.
     ///
     /// Requires explicit mapping from terminal stem indices to leaf indices
     /// because leaves may be at different depths.

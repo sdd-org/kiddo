@@ -29,7 +29,6 @@ mod stem_leaf_resolution;
 use std::marker::PhantomData;
 
 use aligned_vec::{AVec, CACHELINE_ALIGN};
-use nonmax::NonMaxUsize;
 
 #[doc(hidden)]
 pub use crate::traits::kd_tree::{KdTreeAccessor, StemLeafResolution};
@@ -548,35 +547,12 @@ where
         // the earliest point the pairing can be caught.
         let () = StemLeafCompatibility::<A, T, SS, LS, K, B>::ASSERT_COMPATIBLE;
 
-        // For mutable trees, initialize with sentinel stem at root
-        let (stems, max_stem_level, stem_leaf_resolution) = if LS::Mutability::is_mutable() {
-            // Get the root index for this stem strategy
-            let root_idx = SS::new_no_ptr().stem_idx();
-
-            // Create stems array with sentinel value at root
-            let mut stems = AVec::new(CACHELINE_ALIGN);
-            stems.resize(root_idx + 1, A::max_value());
-
-            // Start in Mapped state - map root directly to the single initial leaf
-            let mut leaf_idx_map = vec![None; root_idx + 1];
-            leaf_idx_map[root_idx] = NonMaxUsize::new(0);
-
-            let stem_leaf_resolution = crate::kd_tree::OwnedStemLeafResolution::Mapped {
-                min_stem_leaf_idx: 0,
-                leaf_idx_map,
-            };
-
-            (stems, 0, stem_leaf_resolution)
-        } else {
-            // Immutable trees start empty
-            let stems = AVec::new(CACHELINE_ALIGN);
-            let stem_leaf_resolution = OwnedStemLeafResolution::Arithmetic {
-                stems_depth: 0,
-                leaf_count: 0,
-            };
-
-            (stems, -1, stem_leaf_resolution)
-        };
+        let stems = AVec::new(CACHELINE_ALIGN);
+        let max_stem_level = -1;
+        let stem_leaf_resolution = LS::Mutability::initial_stem_leaf_resolution::<A, SS, K>(
+            0,
+            usize::from(LS::Mutability::is_mutable()),
+        );
 
         let tree = Self {
             stems,
