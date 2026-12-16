@@ -73,15 +73,16 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves.leaf_view(leaf_idx);
-                let threshold_item = results.threshold_item();
-                best_n_within_with_query_wide::<A, T, D, R, EXCLUSIVE, LEAF_MODE, K, B>(
-                    &leaf,
-                    query_wide,
-                    max_dist,
-                    threshold_item,
-                    results,
-                );
+                for leaf in self.leaves.leaf_views(leaf_idx) {
+                    let threshold_item = results.threshold_item();
+                    best_n_within_with_query_wide::<A, T, D, R, EXCLUSIVE, LEAF_MODE, K, B>(
+                        &leaf,
+                        query_wide,
+                        max_dist,
+                        threshold_item,
+                        results,
+                    );
+                }
             }
         }
 

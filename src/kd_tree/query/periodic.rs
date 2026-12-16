@@ -430,14 +430,15 @@ fn process_periodic_leaf<
 {
     match LS::LEAF_PROJECTION {
         LeafProjection::LeafView => {
-            let leaf = tree.leaves().leaf_view(leaf_idx);
-            process_periodic_leaf_view::<A, T, D, R, EXCLUSIVE, K, B>(
-                &leaf,
-                query_wide,
-                box_size_wide,
-                max_dist,
-                results,
-            );
+            for leaf in tree.leaves().leaf_views(leaf_idx) {
+                process_periodic_leaf_view::<A, T, D, R, EXCLUSIVE, K, B>(
+                    &leaf,
+                    query_wide,
+                    box_size_wide,
+                    max_dist,
+                    results,
+                );
+            }
         }
         LeafProjection::LeafArena => {
             let arena = tree.leaves().leaf_arena(leaf_idx);
