@@ -9,6 +9,32 @@
       "bench_result-v6-leaf-strategies-f64-flat-feat-vec-of-array-structs-overflow.png",
       "bench_result-v6-leaf-strategies-f64-vec_of_arrays-feat-vec-of-array-structs-overflow.png"
     ],
+    "created_at": "2026-12-16T19:15:18Z",
+    "featured_chart_file": "bench_result-v6-leaf-strategies-f64-arena-feat-vec-of-array-structs-overflow.png",
+    "is_baseline": false,
+    "pr_numbers": [
+      676
+    ],
+    "ref_name": "feat/vec-of-array-structs-overflow",
+    "result_files": [
+      "bench_result-v6-leaf-strategies-feat-vec-of-array-structs-overflow.json"
+    ],
+    "run_id": "20261216T191518Z-8392402cbd78",
+    "run_page_path": "branches/feat-vec-of-array-structs-overflow/history/20261216T191518Z-8392402cbd78/index.html",
+    "run_page_url": "https://sdd-org.github.io/kiddo/v6/branches/feat-vec-of-array-structs-overflow/history/20261216T191518Z-8392402cbd78/index.html",
+    "sha": "8392402cbd789b3dd24d2f775b53ee68279972bb",
+    "variant_key": "feat-vec-of-array-structs-overflow"
+  },
+  {
+    "baseline_ref_name": "master",
+    "baseline_run_id": "20260906T185749Z-3aaca8596522",
+    "benchmark_variant": "leaf",
+    "branch_path_key": "feat-vec-of-array-structs-overflow",
+    "chart_files": [
+      "bench_result-v6-leaf-strategies-f64-arena-feat-vec-of-array-structs-overflow.png",
+      "bench_result-v6-leaf-strategies-f64-flat-feat-vec-of-array-structs-overflow.png",
+      "bench_result-v6-leaf-strategies-f64-vec_of_arrays-feat-vec-of-array-structs-overflow.png"
+    ],
     "created_at": "2026-12-16T11:49:11Z",
     "featured_chart_file": "bench_result-v6-leaf-strategies-f64-vec_of_arrays-feat-vec-of-array-structs-overflow.png",
     "is_baseline": false,
