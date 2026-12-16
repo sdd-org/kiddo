@@ -28,6 +28,7 @@ from chart_benchmark_results import (
     duration_axis_label,
     generate_charts,
     import_matplotlib,
+    is_leaf_strategy_overview,
     load_json,
     result_series,
     slug,
@@ -241,7 +242,8 @@ def build_comparison_charts(
     chart_dir: Path,
 ) -> tuple[list[str], str | None]:
     baseline_results_dir = baseline_latest_dir(pages_root) / "results"
-    if not baseline_results_dir.is_dir():
+    has_leaf_results = any(result_dir.glob(f"bench_result-v6-leaf-strategies*-{variant_key}.json"))
+    if not baseline_results_dir.is_dir() and not has_leaf_results:
         return [], None
     reset_dir(chart_dir)
     with TemporaryDirectory(prefix="kiddo-benchmark-compare-") as temp_dir:
@@ -253,7 +255,10 @@ def build_comparison_charts(
         metadata = generate_charts(variant_key, temp_root, chart_dir)
     ranked = sorted(
         metadata,
-        key=lambda entry: float(entry.get("change_score", 0.0)),
+        key=lambda entry: (
+            entry.get("chart_kind") == "leaf-strategy-overview",
+            float(entry.get("change_score", 0.0)),
+        ),
         reverse=True,
     )
     return [str(entry["file_name"]) for entry in metadata], (
@@ -854,11 +859,9 @@ def publish_run(
         if latest_baseline_path.is_file():
             baseline_summary = load_run_summary(latest_baseline_path)
             baseline_run_id = baseline_summary.run_id
-            chart_files, featured_chart_file = build_comparison_charts(
-                pages_root, history_dir / "results", variant_key, history_dir / "charts"
-            )
-        else:
-            ensure_dir(history_dir / "charts")
+        chart_files, featured_chart_file = build_comparison_charts(
+            pages_root, history_dir / "results", variant_key, history_dir / "charts"
+        )
     summary = RunSummary(
         **{
             **asdict(summary),
@@ -898,7 +901,10 @@ def render_pr_comment(summary: RunSummary, site_url_base: str | None) -> str:
     if summary.chart_files:
         if summary.featured_chart_file and run_url:
             chart_url = run_url.rsplit("/", 1)[0] + f"/charts/{summary.featured_chart_file}"
-            lines.append("Most changed chart vs baseline:")
+            if is_leaf_strategy_overview(summary.featured_chart_file):
+                lines.append("Leaf strategies in this run (means and confidence intervals):")
+            else:
+                lines.append("Most changed chart vs baseline:")
             lines.append("")
             lines.append(f"![{summary.featured_chart_file}]({chart_url})")
             lines.append("")
