@@ -3,7 +3,7 @@ use std::ops::Range;
 
 use super::metric::JoinFloat;
 use crate::kd_tree::{KdTreeAccessor, OwnedStemLeafResolution};
-use crate::leaf_strategy::{FlatVec, VecOfArenas};
+use crate::leaf_strategy::{FlatVec, VecOfArenas, VecOfArrayStructsWithOverflow};
 use crate::traits::leaf_strategy::{Immutable, LeafProjection};
 use crate::{Content, KdTree, LeafStrategy, StemStrategy};
 
@@ -14,6 +14,10 @@ mod sealed {
         for crate::leaf_strategy::VecOfArenas<A, T, K, B>
     {
     }
+    impl<A, T, const K: usize, const B: usize> Storage
+        for crate::leaf_strategy::VecOfArrayStructsWithOverflow<A, T, K, B>
+    {
+    }
     pub trait Tree {}
     impl<A, T, SS, LS, const K: usize, const B: usize> Tree for crate::KdTree<A, T, SS, LS, K, B> {}
 }
@@ -22,6 +26,10 @@ mod sealed {
 pub trait JoinStorage: sealed::Storage {}
 impl<A, T, const K: usize, const B: usize> JoinStorage for FlatVec<A, T, K, B> {}
 impl<A, T, const K: usize, const B: usize> JoinStorage for VecOfArenas<A, T, K, B> {}
+impl<A, T, const K: usize, const B: usize> JoinStorage
+    for VecOfArrayStructsWithOverflow<A, T, K, B>
+{
+}
 
 /// Borrowed columns of at most 32 points. Pointers may be unaligned.
 #[doc(hidden)]
@@ -103,17 +111,21 @@ where
     fn tiles(&self, leaf: usize, rows: Range<usize>, mut f: impl FnMut(Tile<'_, A, T, K>)) {
         match LS::LEAF_PROJECTION {
             LeafProjection::LeafView => {
-                let view = self.leaves().leaf_view(leaf);
-                let end = rows.end.min(view.len());
-                for start in (rows.start.min(end)..end).step_by(32) {
-                    f(Tile {
-                        columns: std::array::from_fn(|d| unsafe {
-                            view.points()[d].as_ptr().add(start)
-                        }),
-                        items: unsafe { view.items().as_ptr().add(start) },
-                        len: (end - start).min(32),
-                        _borrow: PhantomData,
-                    });
+                let mut base = 0;
+                for view in self.leaves().leaf_views(leaf) {
+                    let end = rows.end.saturating_sub(base).min(view.len());
+                    let start = rows.start.saturating_sub(base).min(end);
+                    for start in (start..end).step_by(32) {
+                        f(Tile {
+                            columns: std::array::from_fn(|d| unsafe {
+                                view.points()[d].as_ptr().add(start)
+                            }),
+                            items: unsafe { view.items().as_ptr().add(start) },
+                            len: (end - start).min(32),
+                            _borrow: PhantomData,
+                        });
+                    }
+                    base += view.len();
                 }
             }
             LeafProjection::LeafArena => {
