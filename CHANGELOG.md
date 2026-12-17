@@ -1,5 +1,81 @@
 # Kiddo Changelog
 
+## [6.5.0] - 2026-12-17
+
+### ✨ Features
+
+- Add checked_nearest_one for empty trees ([@cbueth](https://github.com/cbueth))
+
+- Add VecOfArrays load factor ([@sdd](https://github.com/sdd))
+
+
+### 🐛 Bug Fixes
+
+- Publish from merged release commits ([@sdd](https://github.com/sdd))
+
+- Resolve book preview PR from workflow run ([@cbueth](https://github.com/cbueth))
+
+- Get_leaf_idx now safe, added get_leaf_idx_unchecked ([@sdd](https://github.com/sdd), Fixes:#663)
+
+- Harden book publishing and allow trusted fork previews ([@sdd](https://github.com/sdd))
+
+- Run Miri without committed lockfile ([@cbueth](https://github.com/cbueth))
+
+- Link kiddo explicitly for book tests ([@cbueth](https://github.com/cbueth))
+
+- Chart new leaf strategies and same-run comparisons ([@sdd](https://github.com/sdd))
+
+- Add default impl for get_leaf_idx_unchecked to avoid breaking ([@sdd](https://github.com/sdd))
+
+
+### 🧪 Testing
+
+- Add brute-force oracle for nearest and radius queries ([@cbueth](https://github.com/cbueth))
+
+- Cover checked nearest-one in the oracle ([@cbueth](https://github.com/cbueth))
+
+- Order query helper parameters consistently ([@cbueth](https://github.com/cbueth))
+
+- Add Miri-sized mirror selection coverage ([@cbueth](https://github.com/cbueth))
+
+- Exercise Miri block partitioning path ([@cbueth](https://github.com/cbueth))
+
+
+### 🤖 CI
+
+- Publish book pages and previews ([@cbueth](https://github.com/cbueth))
+
+- Add label-triggered Miri checks ([@cbueth](https://github.com/cbueth))
+
+- Broaden Miri coverage ([@cbueth](https://github.com/cbueth))
+
+- Run Miri after v6 fuzz ([@cbueth](https://github.com/cbueth))
+
+- Skip Rayon-backed Miri validation ([@cbueth](https://github.com/cbueth))
+
+- Expand scheduled miri coverage ([@sdd](https://github.com/sdd))
+
+
+### 🧹 Chore
+
+- Register brute-force oracle conformance target ([@cbueth](https://github.com/cbueth))
+
+- Bump taiki-e/install-action from 2.90.16 to 2.90.17 ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Bump LoliGothick/clippy-check ([@dependabot[bot]](https://github.com/dependabot[bot]), Signed-off-by:dependabot[bot] <support@github.com>)
+
+- Scaffold the mdBook guide ([@cbueth](https://github.com/cbueth))
+
+- Add navigable sections and changelog ([@cbueth](https://github.com/cbueth))
+
+- Update book description ([@cbueth](https://github.com/cbueth))
+
+- Add writing and review guidelines ([@cbueth](https://github.com/cbueth))
+
+- Track mdbook workflow version ([@cbueth](https://github.com/cbueth))
+
+- Disable unrelated automation ([@cbueth](https://github.com/cbueth))
+
 ## [6.4.0] - 2026-12-10
 
 ### ✨ Features
