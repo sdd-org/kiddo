@@ -12,7 +12,7 @@
   - [Boundaries, projection, and periodic conditions](user/boundaries.md)
   - [Batch queries](user/batch.md)
   - [Result capacity, collections, and scratch](user/tuning.md)
-  - [Serialisation and zero-copy](user/serialization.md)
+  - [Serialisation and zero-copy](user/serialisation.md)
   - [Custom metrics and QueryMetric](user/custom-metrics.md)
   - [Construction errors and edge cases](user/errors.md)
 
