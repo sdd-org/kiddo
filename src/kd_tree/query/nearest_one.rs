@@ -38,7 +38,8 @@ where
 
         match LS::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves.leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves.leaf_arena_unchecked(leaf_idx) };
                 crate::leaf_view_chunked::nearest_one::nearest_one_with_query_wide_arena::<
                     A,
                     T,
@@ -47,7 +48,8 @@ where
                 >(&arena, query_wide, best_dist, best_item);
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves.leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves.leaf_view_unchecked(leaf_idx) };
                 nearest_one_with_query_wide::<A, T, D, K, B>(
                     &leaf, query_wide, best_dist, best_item,
                 );

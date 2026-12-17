@@ -145,6 +145,16 @@ where
         self.leaves.len()
     }
 
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_view_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
+    }
+
     fn leaf_len(&self, leaf_idx: usize) -> usize {
         self.leaves[leaf_idx].size
     }
@@ -203,6 +213,16 @@ where
 
     fn leaf_count(&self) -> usize {
         self.leaves.len()
+    }
+
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_view_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
     }
 
     fn leaf_len(&self, leaf_idx: usize) -> usize {
@@ -275,10 +295,13 @@ where
 
     fn append_leaf(&mut self, leaf_points: &[&[AX]; K], leaf_items: &[T]) {
         let leaf_len = leaf_items.len();
-        debug_assert!(leaf_len <= B);
+        assert!(leaf_len <= B, "leaf exceeds bucket capacity");
 
         // Sanity: all dims should have the same length
-        debug_assert!(leaf_points.iter().all(|p| p.len() == leaf_len));
+        assert!(
+            leaf_points.iter().all(|p| p.len() == leaf_len),
+            "coordinate and item lengths differ"
+        );
 
         // Initialize fixed-size storage with defaults
         let mut content_points: [[AX; B]; K] = array_init::array_init(|_| [AX::zero(); B]);
@@ -383,6 +406,16 @@ where
     SS: StemStrategy,
 {
     fn add_to_leaf(&mut self, leaf_idx: usize, point: &[AX; K], item: T) {
+        assert!(self.leaves[leaf_idx].size < B, "leaf is full");
+        // SAFETY: the checks above establish the leaf index and mutation preconditions.
+        unsafe {
+            <Self as MutableLeafStrategy<AX, T, SS, K, B>>::add_to_leaf_unchecked(
+                self, leaf_idx, point, item,
+            )
+        }
+    }
+
+    unsafe fn add_to_leaf_unchecked(&mut self, leaf_idx: usize, point: &[AX; K], item: T) {
         debug_assert!(leaf_idx < self.leaves.len(), "leaf_idx out of bounds");
         let leaf = unsafe { self.leaves.get_unchecked_mut(leaf_idx) };
 
@@ -399,6 +432,10 @@ where
     }
 
     fn is_leaf_full(&self, leaf_idx: usize) -> bool {
+        self.leaves[leaf_idx].size >= B
+    }
+
+    unsafe fn is_leaf_full_unchecked(&self, leaf_idx: usize) -> bool {
         debug_assert!(leaf_idx < self.leaves.len(), "leaf_idx out of bounds");
 
         let leaf = unsafe { self.leaves.get_unchecked(leaf_idx) };
@@ -407,6 +444,16 @@ where
     }
 
     fn remove_from_leaf(&mut self, leaf_idx: usize, point: &[AX; K], item: T) {
+        assert!(leaf_idx < self.leaves.len());
+        // SAFETY: the checks above establish the leaf index and mutation preconditions.
+        unsafe {
+            <Self as MutableLeafStrategy<AX, T, SS, K, B>>::remove_from_leaf_unchecked(
+                self, leaf_idx, point, item,
+            )
+        }
+    }
+
+    unsafe fn remove_from_leaf_unchecked(&mut self, leaf_idx: usize, point: &[AX; K], item: T) {
         debug_assert!(leaf_idx < self.leaves.len(), "leaf_idx out of bounds");
         let leaf = unsafe { self.leaves.get_unchecked_mut(leaf_idx) };
 
@@ -448,7 +495,23 @@ where
         leaf_idx: usize,
         split_dim: usize,
     ) -> Result<(AX, usize), ConstructionError> {
+        assert!(split_dim < K, "split dimension out of bounds");
+        assert_eq!(self.leaves[leaf_idx].size, B, "leaf is not full");
+        // SAFETY: the checks above establish the leaf index and mutation preconditions.
+        unsafe {
+            <Self as MutableLeafStrategy<AX, T, SS, K, B>>::split_leaf_unchecked(
+                self, leaf_idx, split_dim,
+            )
+        }
+    }
+
+    unsafe fn split_leaf_unchecked(
+        &mut self,
+        leaf_idx: usize,
+        split_dim: usize,
+    ) -> Result<(AX, usize), ConstructionError> {
         debug_assert!(leaf_idx < self.leaves.len(), "leaf_idx out of bounds");
+        // SAFETY: the checks above establish the leaf index and mutation preconditions.
         unsafe {
             let orig = self.leaves.get_unchecked_mut(leaf_idx);
 

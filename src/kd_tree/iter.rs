@@ -66,12 +66,15 @@ where
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         while self.leaf_idx < self.tree.leaf_count() {
-            let leaf_len = self.tree.leaves().leaf_len(self.leaf_idx);
+            // SAFETY: the loop bounds the leaf index by the tree's leaf count.
+            let leaf_len = unsafe { self.tree.leaves().leaf_len_unchecked(self.leaf_idx) };
             if self.pos_in_leaf < leaf_len {
-                let (point, item) = self
-                    .tree
-                    .leaves()
-                    .leaf_point_item(self.leaf_idx, self.pos_in_leaf);
+                // SAFETY: the loop bounds the leaf index and the position is below leaf_len.
+                let (point, item) = unsafe {
+                    self.tree
+                        .leaves()
+                        .leaf_point_item_unchecked(self.leaf_idx, self.pos_in_leaf)
+                };
                 self.pos_in_leaf += 1;
                 self.yielded += 1;
                 return Some((item, point));
@@ -394,7 +397,8 @@ where
 
         match LS::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.tree.leaves().leaf_arena(leaf_idx);
+                // SAFETY: iterator traversal resolved a leaf from this tree's topology.
+                let arena = unsafe { self.tree.leaves().leaf_arena_unchecked(leaf_idx) };
                 nearest_n_within_with_query_wide_arena::<
                     A,
                     T,
@@ -411,7 +415,8 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.tree.leaves().leaf_view(leaf_idx);
+                // SAFETY: iterator traversal resolved a leaf from this tree's topology.
+                let leaf = unsafe { self.tree.leaves().leaf_view_unchecked(leaf_idx) };
                 nearest_n_within_with_query_wide::<
                     A,
                     T,
