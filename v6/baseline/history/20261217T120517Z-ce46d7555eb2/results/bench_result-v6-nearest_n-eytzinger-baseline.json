@@ -1,0 +1,3330 @@
+{
+  "schema_version": 1,
+  "criterion_root": "target/criterion",
+  "collected_at_unix_ms": 1797496742086,
+  "filters": [
+    "profile_v6_nearest_n_eytzinger"
+  ],
+  "results": [
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1077058.1474040928,
+            "upper_bound": 1080494.6401182786
+          },
+          "point_estimate": 1078776.5857503433,
+          "standard_error": 879.2489524670328
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1070806.2741935484,
+            "upper_bound": 1085282.9473684211
+          },
+          "point_estimate": 1084413.4030612246,
+          "standard_error": 6048.062780533166
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3363.363650552209,
+            "upper_bound": 13325.71039034457
+          },
+          "point_estimate": 9152.583417270904,
+          "standard_error": 2798.1819881190695
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1074946.2627190968,
+            "upper_bound": 1079366.6899159446
+          },
+          "point_estimate": 1077105.9511157086,
+          "standard_error": 1135.8255880461543
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8456.991053488078,
+            "upper_bound": 9092.023081568175
+          },
+          "point_estimate": 8830.127686787966,
+          "standard_error": 162.23048228314133
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/131072",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 985603.5690685968,
+            "upper_bound": 990321.3089361589
+          },
+          "point_estimate": 987969.8762100849,
+          "standard_error": 1203.3106542065177
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 976457.8828125,
+            "upper_bound": 997671.9555555555
+          },
+          "point_estimate": 997174.1343256815,
+          "standard_error": 9548.38071031438
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2543.638674419435,
+            "upper_bound": 17858.27806670222
+          },
+          "point_estimate": 9903.012697931006,
+          "standard_error": 3583.301077556669
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 983097.3829791186,
+            "upper_bound": 989270.9912787209
+          },
+          "point_estimate": 986100.9133367814,
+          "standard_error": 1565.3747283327698
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11692.370113433928,
+            "upper_bound": 12364.763668747391
+          },
+          "point_estimate": 12111.46441710547,
+          "standard_error": 171.2299069770414
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1320625.1974255466,
+            "upper_bound": 1327076.6355640118
+          },
+          "point_estimate": 1323563.0533098844,
+          "standard_error": 1648.0842074631619
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1313823.2698412698,
+            "upper_bound": 1327517.625
+          },
+          "point_estimate": 1326651.4772727273,
+          "standard_error": 5379.965977605423
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4651.538245484678,
+            "upper_bound": 19336.55865228086
+          },
+          "point_estimate": 17890.145740210497,
+          "standard_error": 5097.255027143633
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1317145.927185043,
+            "upper_bound": 1322190.7999509429
+          },
+          "point_estimate": 1319586.883744643,
+          "standard_error": 1291.9960679275985
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 9557.278687839276,
+            "upper_bound": 23915.45649945745
+          },
+          "point_estimate": 16639.5703922187,
+          "standard_error": 3900.9494024205133
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1177541.9584610101,
+            "upper_bound": 1181896.450028832
+          },
+          "point_estimate": 1179705.5073075101,
+          "standard_error": 1112.1427207047407
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1169475.4051282052,
+            "upper_bound": 1188022.0497737555
+          },
+          "point_estimate": 1187088.0071428572,
+          "standard_error": 7959.539307093364
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3400.6067631721426,
+            "upper_bound": 23992.11676353175
+          },
+          "point_estimate": 15158.29371361369,
+          "standard_error": 5486.658968622474
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1174835.5458035937,
+            "upper_bound": 1180369.7439107231
+          },
+          "point_estimate": 1177547.0534653466,
+          "standard_error": 1414.2390037915961
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10513.619306319062,
+            "upper_bound": 11818.038844420713
+          },
+          "point_estimate": 11161.715601727803,
+          "standard_error": 336.0952346181792
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/262144",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1077589.6224953355,
+            "upper_bound": 1081380.0344610275
+          },
+          "point_estimate": 1079479.1058659873,
+          "standard_error": 969.935501337985
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1070322.037037037,
+            "upper_bound": 1087877.4736842106
+          },
+          "point_estimate": 1086438.625,
+          "standard_error": 7602.308063185755
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2516.3948467625182,
+            "upper_bound": 15093.931144529115
+          },
+          "point_estimate": 7942.953324676785,
+          "standard_error": 3181.1331967780266
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1075625.6706497166,
+            "upper_bound": 1080638.324507828
+          },
+          "point_estimate": 1078073.6350938377,
+          "standard_error": 1280.812037212889
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 9434.140484766474,
+            "upper_bound": 9977.105572584765
+          },
+          "point_estimate": 9774.248327027133,
+          "standard_error": 137.1276928494342
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1426824.185898736,
+            "upper_bound": 1432123.7549229616
+          },
+          "point_estimate": 1429138.411647909,
+          "standard_error": 1357.3467602536819
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1422455.0961538462,
+            "upper_bound": 1432822.238095238
+          },
+          "point_estimate": 1430865.7083333335,
+          "standard_error": 3777.186885740403
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4668.129539182876,
+            "upper_bound": 12140.006353039935
+          },
+          "point_estimate": 10631.550669064745,
+          "standard_error": 1914.1533264654433
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1424884.2592625916,
+            "upper_bound": 1428792.7026169174
+          },
+          "point_estimate": 1426792.140552682,
+          "standard_error": 997.8093116671384
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6932.464007711977,
+            "upper_bound": 20833.551408543077
+          },
+          "point_estimate": 13693.659703630148,
+          "standard_error": 4194.34443262339
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1339621.457638094,
+            "upper_bound": 1345261.2497332236
+          },
+          "point_estimate": 1342338.2445917523,
+          "standard_error": 1439.586428936555
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1330788.2585685484,
+            "upper_bound": 1350557.4739130435
+          },
+          "point_estimate": 1349121.3289473685,
+          "standard_error": 8530.137105629321
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3402.935162406852,
+            "upper_bound": 26914.584963407586
+          },
+          "point_estimate": 24690.494835474383,
+          "standard_error": 7830.948880920421
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1336500.0661640004,
+            "upper_bound": 1342102.3595533508
+          },
+          "point_estimate": 1339239.5741185164,
+          "standard_error": 1429.8961692437592
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11196.148113243265,
+            "upper_bound": 18481.91743527781
+          },
+          "point_estimate": 14469.066252410426,
+          "standard_error": 1996.2983987079037
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/524288",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1111088.583920073,
+            "upper_bound": 1114855.508670994
+          },
+          "point_estimate": 1112968.0635989725,
+          "standard_error": 959.6840984000863
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1103991.3529720278,
+            "upper_bound": 1120411.5636645963
+          },
+          "point_estimate": 1118774.9688723974,
+          "standard_error": 6935.103572145901
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2350.8600184910665,
+            "upper_bound": 13687.158990306045
+          },
+          "point_estimate": 9236.429609858193,
+          "standard_error": 2794.1396431752714
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1108807.0619790729,
+            "upper_bound": 1113832.6505070797
+          },
+          "point_estimate": 1111245.8762021575,
+          "standard_error": 1280.6746728301462
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 9226.777462361359,
+            "upper_bound": 9845.515877361739
+          },
+          "point_estimate": 9599.816382685605,
+          "standard_error": 157.51119749644386
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/65536",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 997993.9967143721,
+            "upper_bound": 1006234.3098338805
+          },
+          "point_estimate": 1002119.8231280334,
+          "standard_error": 2105.5894317189714
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 982050.771547379,
+            "upper_bound": 1020928.6744408074
+          },
+          "point_estimate": 1016475.5954545455,
+          "standard_error": 17158.09409961225
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4173.1684089836435,
+            "upper_bound": 30807.913861531353
+          },
+          "point_estimate": 15044.693762732808,
+          "standard_error": 6492.768652407219
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 993751.9065462518,
+            "upper_bound": 1004887.7662785484
+          },
+          "point_estimate": 999182.4245071672,
+          "standard_error": 2838.582635660763
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 20549.969422586495,
+            "upper_bound": 21551.87862515011
+          },
+          "point_estimate": 21215.889430796862,
+          "standard_error": 253.48869118429513
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k20/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1205407.710296752,
+            "upper_bound": 1212225.2451765006
+          },
+          "point_estimate": 1208519.4977035664,
+          "standard_error": 1744.2353118799942
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1197267.4149305555,
+            "upper_bound": 1213226.7961760461
+          },
+          "point_estimate": 1212241.5022727274,
+          "standard_error": 6102.664283454009
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3088.7036139144343,
+            "upper_bound": 22339.10446658344
+          },
+          "point_estimate": 20277.277008301764,
+          "standard_error": 6594.223723904933
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1202414.3121943313,
+            "upper_bound": 1207700.715226856
+          },
+          "point_estimate": 1204956.9528003547,
+          "standard_error": 1351.0373392517913
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10133.118868324995,
+            "upper_bound": 25250.935040818433
+          },
+          "point_estimate": 17558.37384699621,
+          "standard_error": 4234.043731120721
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 376110.8702207812,
+            "upper_bound": 388526.9011390541
+          },
+          "point_estimate": 382357.29677657975,
+          "standard_error": 3164.508727888419
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 372371.0539215686,
+            "upper_bound": 402196.58974358975
+          },
+          "point_estimate": 393126.1308496732,
+          "standard_error": 7781.761876245211
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 14199.918788172514,
+            "upper_bound": 46236.50453265711
+          },
+          "point_estimate": 27647.78090554594,
+          "standard_error": 9049.76516239217
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 349275.0375655264,
+            "upper_bound": 363353.8237053797
+          },
+          "point_estimate": 355724.5150307867,
+          "standard_error": 3589.8725689223616
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 27719.186576862703,
+            "upper_bound": 35506.71267873114
+          },
+          "point_estimate": 31813.48201406898,
+          "standard_error": 1982.4957303074286
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/131072",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 291096.01499555144,
+            "upper_bound": 294969.34481434955
+          },
+          "point_estimate": 293037.8210749739,
+          "standard_error": 983.4777336503357
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 293693.4061458333,
+            "upper_bound": 296927.61684782605
+          },
+          "point_estimate": 295306.30508048285,
+          "standard_error": 766.445340956646
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4041.618692796826,
+            "upper_bound": 17411.712499569854
+          },
+          "point_estimate": 6539.659569726116,
+          "standard_error": 4679.031949210314
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 285896.8759412732,
+            "upper_bound": 290152.7496775648
+          },
+          "point_estimate": 287940.5563743165,
+          "standard_error": 1087.7622772206219
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8759.740637820803,
+            "upper_bound": 10808.09008925189
+          },
+          "point_estimate": 9858.860925116844,
+          "standard_error": 522.3363064189665
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 489753.21796569193,
+            "upper_bound": 491401.11284890515
+          },
+          "point_estimate": 490581.7817435515,
+          "standard_error": 421.662711065304
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 487925.714520202,
+            "upper_bound": 492742.25
+          },
+          "point_estimate": 491627.28914141416,
+          "standard_error": 1825.3275579014094
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4393.46296076929,
+            "upper_bound": 6343.51378926693
+          },
+          "point_estimate": 6069.317914245496,
+          "standard_error": 479.4005047895209
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 490049.25487045135,
+            "upper_bound": 492228.13376028056
+          },
+          "point_estimate": 491120.0691906803,
+          "standard_error": 557.9007517530206
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3915.4304018456787,
+            "upper_bound": 4508.738964497727
+          },
+          "point_estimate": 4240.56954707465,
+          "standard_error": 151.95057453718488
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 443661.91428460786,
+            "upper_bound": 445828.0727188083
+          },
+          "point_estimate": 444744.4598228045,
+          "standard_error": 553.9352032539957
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 440781.8333333333,
+            "upper_bound": 449182.9268292683
+          },
+          "point_estimate": 445242.6919707277,
+          "standard_error": 3192.9071534248233
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3496.549242629719,
+            "upper_bound": 8898.512467551764
+          },
+          "point_estimate": 7346.504393478466,
+          "standard_error": 1512.6407589687508
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 441368.0877503231,
+            "upper_bound": 444262.72205429565
+          },
+          "point_estimate": 442773.6532791488,
+          "standard_error": 735.5684638052564
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5213.175745702133,
+            "upper_bound": 5866.229068918702
+          },
+          "point_estimate": 5566.586627744561,
+          "standard_error": 166.1680822760906
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/262144",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 326559.266964283,
+            "upper_bound": 338359.0181416631
+          },
+          "point_estimate": 331434.280372276,
+          "standard_error": 3087.4763727088784
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 322342.6790674603,
+            "upper_bound": 333140.30555555556
+          },
+          "point_estimate": 331831.8944270016,
+          "standard_error": 4473.767865115549
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2919.459505502282,
+            "upper_bound": 13873.7139092134
+          },
+          "point_estimate": 9504.142104951949,
+          "standard_error": 2964.9038282297383
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 323077.9855426372,
+            "upper_bound": 326863.70056704973
+          },
+          "point_estimate": 324915.87779296585,
+          "standard_error": 964.0843689601247
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6825.635377707232,
+            "upper_bound": 49195.92058573647
+          },
+          "point_estimate": 31119.22423864172,
+          "standard_error": 11712.508326936593
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 557560.2570719894,
+            "upper_bound": 559052.357487905
+          },
+          "point_estimate": 558304.060094498,
+          "standard_error": 381.1743697718537
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 555579.1842105263,
+            "upper_bound": 560123.581632653
+          },
+          "point_estimate": 559559.627091377,
+          "standard_error": 1758.9800940758944
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2388.223515969586,
+            "upper_bound": 5953.063139137393
+          },
+          "point_estimate": 5705.91484519808,
+          "standard_error": 1124.9092707627076
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 556669.4573634964,
+            "upper_bound": 558581.7441429571
+          },
+          "point_estimate": 557595.6833412147,
+          "standard_error": 487.47785748354704
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3473.672469804231,
+            "upper_bound": 4179.92174922761
+          },
+          "point_estimate": 3835.285891500557,
+          "standard_error": 181.12781193866314
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 472528.2019103086,
+            "upper_bound": 475553.7691757233
+          },
+          "point_estimate": 474038.3906219484,
+          "standard_error": 772.314275803045
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 474483.8544117647,
+            "upper_bound": 475347.50416666665
+          },
+          "point_estimate": 474867.1074879227,
+          "standard_error": 226.34630133037174
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1422.1555132132476,
+            "upper_bound": 14340.681738607911
+          },
+          "point_estimate": 9646.19450996733,
+          "standard_error": 4816.766999396248
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 475327.04728244216,
+            "upper_bound": 479176.5187095616
+          },
+          "point_estimate": 477301.92834047583,
+          "standard_error": 981.0683132012196
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6838.811990946998,
+            "upper_bound": 8487.618811859415
+          },
+          "point_estimate": 7741.270218770503,
+          "standard_error": 421.5036400833489
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/524288",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 385170.18063228275,
+            "upper_bound": 388319.40013159806
+          },
+          "point_estimate": 386737.78759748273,
+          "standard_error": 802.8322574186456
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 383570.54234544694,
+            "upper_bound": 390884.24774774775
+          },
+          "point_estimate": 385821.06989898987,
+          "standard_error": 1843.0245821020528
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5934.50777501433,
+            "upper_bound": 12532.663277555726
+          },
+          "point_estimate": 10204.432689722145,
+          "standard_error": 1760.6962780841225
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 380893.05993977736,
+            "upper_bound": 385189.7592582065
+          },
+          "point_estimate": 382957.7005024383,
+          "standard_error": 1097.1663708264243
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6843.355336783139,
+            "upper_bound": 9416.970822640935
+          },
+          "point_estimate": 8080.86103802099,
+          "standard_error": 661.5306477077941
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/65536",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 260539.4377445772,
+            "upper_bound": 265796.2034873393
+          },
+          "point_estimate": 263186.1036648558,
+          "standard_error": 1346.2804594645127
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 253248.546875,
+            "upper_bound": 274517.4705882353
+          },
+          "point_estimate": 269028.40347351064,
+          "standard_error": 8076.671590766154
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5491.164293131961,
+            "upper_bound": 20936.375033052693
+          },
+          "point_estimate": 15026.340174652261,
+          "standard_error": 3882.1532975175105
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 255362.67597696008,
+            "upper_bound": 262554.57897264545
+          },
+          "point_estimate": 258840.0283530368,
+          "standard_error": 1838.333509928535
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12697.448872101315,
+            "upper_bound": 14072.579619061264
+          },
+          "point_estimate": 13473.238437918755,
+          "standard_error": 349.5988036520444
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k5/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 445195.4993819098,
+            "upper_bound": 446694.3447770526
+          },
+          "point_estimate": 445944.0258021666,
+          "standard_error": 383.43675338511565
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 442731.6992753623,
+            "upper_bound": 449264.22222222225
+          },
+          "point_estimate": 448618.8532693675,
+          "standard_error": 2752.5433286885727
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1447.375387940326,
+            "upper_bound": 5778.639869106741
+          },
+          "point_estimate": 2944.987943415567,
+          "standard_error": 1074.3413395665611
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 444329.4949511491,
+            "upper_bound": 446284.9950895041
+          },
+          "point_estimate": 445281.76387961186,
+          "standard_error": 499.0784829320566
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3712.806229198965,
+            "upper_bound": 3960.540807825487
+          },
+          "point_estimate": 3863.6626149815143,
+          "standard_error": 62.901666031518694
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2282927.5717391293,
+            "upper_bound": 2290112.9620108698
+          },
+          "point_estimate": 2286533.021304347,
+          "standard_error": 1838.136233885593
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2270982.2391304346,
+            "upper_bound": 2299100.1739130435
+          },
+          "point_estimate": 2298260.5869565215,
+          "standard_error": 11762.219811448645
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10215.017127342426,
+            "upper_bound": 29537.549201690752
+          },
+          "point_estimate": 16075.251366781737,
+          "standard_error": 5760.146886477782
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 17370.60655419566,
+            "upper_bound": 19327.50659534608
+          },
+          "point_estimate": 18443.211033456962,
+          "standard_error": 501.4436403394257
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/131072",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2133014.857010416,
+            "upper_bound": 2141909.4868958336
+          },
+          "point_estimate": 2137477.7683333326,
+          "standard_error": 2269.132184903897
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2116246.3125,
+            "upper_bound": 2156386.2916666665
+          },
+          "point_estimate": 2154761.0625,
+          "standard_error": 18209.282990018582
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5381.4054794604945,
+            "upper_bound": 33704.902714118594
+          },
+          "point_estimate": 13978.384976834173,
+          "standard_error": 6622.097408928505
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 22080.21550091503,
+            "upper_bound": 23222.45161580393
+          },
+          "point_estimate": 22819.04339842852,
+          "standard_error": 290.39210357582147
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2983988.0060000005,
+            "upper_bound": 2990625.3055147063
+          },
+          "point_estimate": 2987301.8364705867,
+          "standard_error": 1691.2911208900025
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2973849.882352941,
+            "upper_bound": 2999833.323529412
+          },
+          "point_estimate": 2995352.3529411764,
+          "standard_error": 9508.384877836832
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 9681.55225164746,
+            "upper_bound": 25979.555732888173
+          },
+          "point_estimate": 22956.359963031253,
+          "standard_error": 4940.335108927223
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 15954.068260114063,
+            "upper_bound": 17821.522255263284
+          },
+          "point_estimate": 16964.448164354282,
+          "standard_error": 475.9005944537052
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2357566.4095454547,
+            "upper_bound": 2366258.4586249995
+          },
+          "point_estimate": 2361912.4454545453,
+          "standard_error": 2214.0088530287476
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2341504.840909091,
+            "upper_bound": 2378496.9545454546
+          },
+          "point_estimate": 2376831.4318181816,
+          "standard_error": 16197.327040367916
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5924.327131526761,
+            "upper_bound": 33410.08714776141
+          },
+          "point_estimate": 24157.78723020486,
+          "standard_error": 6865.098029950755
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 21317.2695194033,
+            "upper_bound": 22799.693287838254
+          },
+          "point_estimate": 22204.595933587254,
+          "standard_error": 376.87427580393376
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/262144",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2087424.3872500015,
+            "upper_bound": 2094534.04954
+          },
+          "point_estimate": 2090984.7768000006,
+          "standard_error": 1812.167026776266
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2074065.04,
+            "upper_bound": 2105180.84
+          },
+          "point_estimate": 2103637.4000000004,
+          "standard_error": 14050.089240811414
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4344.106878876769,
+            "upper_bound": 26226.541190385902
+          },
+          "point_estimate": 14879.402987837473,
+          "standard_error": 5479.393421488107
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 17589.280103346002,
+            "upper_bound": 18596.116247587364
+          },
+          "point_estimate": 18223.443240925626,
+          "standard_error": 256.0481513083639
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3273221.1871875003,
+            "upper_bound": 3277440.1620468753
+          },
+          "point_estimate": 3275337.0675,
+          "standard_error": 1076.4272982310013
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3268026.09375,
+            "upper_bound": 3282383.875
+          },
+          "point_estimate": 3279285.65625,
+          "standard_error": 4740.582878697
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 7250.468687997208,
+            "upper_bound": 16099.414120428264
+          },
+          "point_estimate": 14301.344671100378,
+          "standard_error": 2250.9797569875454
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 9848.473638704552,
+            "upper_bound": 11736.617313328798
+          },
+          "point_estimate": 10806.283888330705,
+          "standard_error": 482.9255668421212
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2867533.723902778,
+            "upper_bound": 2880720.4243749995
+          },
+          "point_estimate": 2873447.8077777773,
+          "standard_error": 3367.62806931516
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2851900.388888889,
+            "upper_bound": 2887694.722222222
+          },
+          "point_estimate": 2882646.583333333,
+          "standard_error": 14276.761165191823
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8259.111436704872,
+            "upper_bound": 44150.26224950957
+          },
+          "point_estimate": 41240.2067845061,
+          "standard_error": 11066.170900195299
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 20759.828220423213,
+            "upper_bound": 49673.92680118977
+          },
+          "point_estimate": 33852.76558037092,
+          "standard_error": 9290.272613272973
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/524288",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2253909.6331630447,
+            "upper_bound": 2259520.4536086954
+          },
+          "point_estimate": 2256706.58826087,
+          "standard_error": 1432.5922864708702
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2243553.4565217393,
+            "upper_bound": 2267344.152173913
+          },
+          "point_estimate": 2265387.3695652173,
+          "standard_error": 10193.544693134674
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4019.3285286426544,
+            "upper_bound": 21778.52339161446
+          },
+          "point_estimate": 15396.123887533891,
+          "standard_error": 4560.879788896692
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 13860.34871320561,
+            "upper_bound": 14822.965360756842
+          },
+          "point_estimate": 14437.180143453505,
+          "standard_error": 244.91026076494583
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/65536",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2043357.0887999993,
+            "upper_bound": 2056904.07608
+          },
+          "point_estimate": 2050136.8095999998,
+          "standard_error": 3444.523134626203
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2016315.64,
+            "upper_bound": 2079943.76
+          },
+          "point_estimate": 2078730.1400000001,
+          "standard_error": 29367.711144022065
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4218.945789098588,
+            "upper_bound": 49648.24044656758
+          },
+          "point_estimate": 18831.154609680092,
+          "standard_error": 11264.38594009905
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 33595.182297855376,
+            "upper_bound": 35101.61745847549
+          },
+          "point_estimate": 34628.257626369625,
+          "standard_error": 378.63693947769895
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f32/nearest_n_k50/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f32",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2984009.6288235313,
+            "upper_bound": 2991501.6029411773
+          },
+          "point_estimate": 2987759.067647059,
+          "standard_error": 1901.3752277531055
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2972166.5882352944,
+            "upper_bound": 3002145.9411764704
+          },
+          "point_estimate": 2997742.970588235,
+          "standard_error": 10946.183557080003
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10429.916391302599,
+            "upper_bound": 28834.552716025315
+          },
+          "point_estimate": 25005.880003115628,
+          "standard_error": 5710.905981776488
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 18007.30768966483,
+            "upper_bound": 19933.934729546912
+          },
+          "point_estimate": 19069.015744969725,
+          "standard_error": 490.5811597554227
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1257984.6191317737,
+            "upper_bound": 1268195.8006657667
+          },
+          "point_estimate": 1262953.4193050126,
+          "standard_error": 2611.7679429855943
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1241226.34375,
+            "upper_bound": 1278610.8320825517
+          },
+          "point_estimate": 1271703.1041666665,
+          "standard_error": 14299.099510437156
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5500.873179423389,
+            "upper_bound": 44287.93132114055
+          },
+          "point_estimate": 37946.562271768424,
+          "standard_error": 11690.564775827226
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1253646.0964492266,
+            "upper_bound": 1265652.530709946
+          },
+          "point_estimate": 1259496.1136485888,
+          "standard_error": 3060.568501387607
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 21303.559009839886,
+            "upper_bound": 32495.06088542384
+          },
+          "point_estimate": 26254.429254667488,
+          "standard_error": 3046.3185217782884
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/131072",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1141317.7579642837,
+            "upper_bound": 1148432.0321021476
+          },
+          "point_estimate": 1144861.1661070965,
+          "standard_error": 1806.1795687251442
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1128252.6551724137,
+            "upper_bound": 1157616.5
+          },
+          "point_estimate": 1151116.7196969697,
+          "standard_error": 10918.70432360593
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6025.169198099572,
+            "upper_bound": 29311.183410391906
+          },
+          "point_estimate": 26452.848994307373,
+          "standard_error": 7247.869054945614
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1139386.6576543632,
+            "upper_bound": 1149207.6149799668
+          },
+          "point_estimate": 1144163.0390424116,
+          "standard_error": 2518.6438875711647
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 17290.656171647905,
+            "upper_bound": 18745.167875570583
+          },
+          "point_estimate": 18141.972401793573,
+          "standard_error": 370.26016386584047
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1811673.1136357412,
+            "upper_bound": 1824177.9336553405
+          },
+          "point_estimate": 1817748.1326543998,
+          "standard_error": 3200.7595330059185
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1789798.21875,
+            "upper_bound": 1836136.0833333333
+          },
+          "point_estimate": 1831773.4666666668,
+          "standard_error": 18948.798199272824
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8025.010548194159,
+            "upper_bound": 59780.665202166216
+          },
+          "point_estimate": 45123.00069493009,
+          "standard_error": 14074.752356036606
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1807107.1651305936,
+            "upper_bound": 1822779.0629008326
+          },
+          "point_estimate": 1814774.3765243092,
+          "standard_error": 4012.716251134966
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 27623.60992518886,
+            "upper_bound": 37972.02283805124
+          },
+          "point_estimate": 32132.588929995603,
+          "standard_error": 2822.2144574007434
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1548739.554195681,
+            "upper_bound": 1567169.5334206724
+          },
+          "point_estimate": 1557042.7652935684,
+          "standard_error": 4719.922666578244
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1529082.1869070209,
+            "upper_bound": 1572686.9166666667
+          },
+          "point_estimate": 1563627.1116071427,
+          "standard_error": 17205.846551887695
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10459.191586477551,
+            "upper_bound": 55665.778304490435
+          },
+          "point_estimate": 47982.39544539399,
+          "standard_error": 13364.529022785804
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1543026.1328060399,
+            "upper_bound": 1556865.96983095
+          },
+          "point_estimate": 1549828.009035023,
+          "standard_error": 3531.421217354165
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 25780.2353245427,
+            "upper_bound": 68934.26728513947
+          },
+          "point_estimate": 47357.486066971745,
+          "standard_error": 11764.643648885785
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/262144",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1248529.6558247348,
+            "upper_bound": 1256290.2145234493
+          },
+          "point_estimate": 1252440.8364939347,
+          "standard_error": 1979.6102856834732
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1234422.9742842335,
+            "upper_bound": 1262994.3333333333
+          },
+          "point_estimate": 1259419.125,
+          "standard_error": 10726.034439744628
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 7063.98079152492,
+            "upper_bound": 34165.28538617218
+          },
+          "point_estimate": 29857.2549381777,
+          "standard_error": 8102.91246077302
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1246315.6021731414,
+            "upper_bound": 1257088.7072753676
+          },
+          "point_estimate": 1251615.0353155017,
+          "standard_error": 2752.6151420556826
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 18815.858221755298,
+            "upper_bound": 20718.394674438216
+          },
+          "point_estimate": 19893.15176276313,
+          "standard_error": 486.6932791872929
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1795358.5149800566,
+            "upper_bound": 1807442.2114103828
+          },
+          "point_estimate": 1801358.5574885353,
+          "standard_error": 3082.980335382757
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1773248.0731707318,
+            "upper_bound": 1822642.7598039214
+          },
+          "point_estimate": 1815166.6263736263,
+          "standard_error": 19473.51888317214
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8057.148380232825,
+            "upper_bound": 60883.038519110276
+          },
+          "point_estimate": 43932.735717712414,
+          "standard_error": 14661.082028382312
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1790036.0486188156,
+            "upper_bound": 1805337.5423347626
+          },
+          "point_estimate": 1797569.2457366632,
+          "standard_error": 3901.221178061095
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 27737.399192322024,
+            "upper_bound": 34762.48461268641
+          },
+          "point_estimate": 30950.84865863306,
+          "standard_error": 1843.154526709541
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1680330.2740329264,
+            "upper_bound": 1692560.5629048639
+          },
+          "point_estimate": 1686453.107493652,
+          "standard_error": 3125.2420431223354
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1656515.0,
+            "upper_bound": 1709139.551020408
+          },
+          "point_estimate": 1704065.9625,
+          "standard_error": 22109.030630874393
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6539.684578724869,
+            "upper_bound": 61828.38550758976
+          },
+          "point_estimate": 51967.174480161506,
+          "standard_error": 16172.995895229811
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1674779.9397975476,
+            "upper_bound": 1691511.2051854478
+          },
+          "point_estimate": 1682986.4658696617,
+          "standard_error": 4250.841640214103
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 29667.89020893183,
+            "upper_bound": 32751.65518120351
+          },
+          "point_estimate": 31337.091357367997,
+          "standard_error": 785.3310090082975
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/524288",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1292180.8827943953,
+            "upper_bound": 1300869.6991409566
+          },
+          "point_estimate": 1296545.3846023334,
+          "standard_error": 2221.707817537579
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1279059.168370299,
+            "upper_bound": 1310502.142857143
+          },
+          "point_estimate": 1304615.4862914863,
+          "standard_error": 11160.651870664007
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 13839.510775364353,
+            "upper_bound": 34128.22841990921
+          },
+          "point_estimate": 27725.352253085817,
+          "standard_error": 5131.8339515599455
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1285718.3932337973,
+            "upper_bound": 1298286.053024345
+          },
+          "point_estimate": 1291887.7568228166,
+          "standard_error": 3210.8610676664202
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 20719.608985027087,
+            "upper_bound": 23556.671115337034
+          },
+          "point_estimate": 22251.632785983984,
+          "standard_error": 722.3355722927652
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/65536",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1182458.0354407697,
+            "upper_bound": 1189602.375164723
+          },
+          "point_estimate": 1186028.6654810158,
+          "standard_error": 1819.7095333004847
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1169317.7358630951,
+            "upper_bound": 1197586.3333333333
+          },
+          "point_estimate": 1192382.8333333335,
+          "standard_error": 11515.288195408417
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 5092.05597905655,
+            "upper_bound": 27450.95004770871
+          },
+          "point_estimate": 27038.007651963304,
+          "standard_error": 7527.160059824885
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1180261.2921333904,
+            "upper_bound": 1190278.0568622327
+          },
+          "point_estimate": 1185133.1129244864,
+          "standard_error": 2564.3417922682024
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 17448.204940701988,
+            "upper_bound": 18913.340756323913
+          },
+          "point_estimate": 18314.19873211258,
+          "standard_error": 372.30947830623967
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k20/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k20",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1620729.678953113,
+            "upper_bound": 1632903.2965923895
+          },
+          "point_estimate": 1626734.222350619,
+          "standard_error": 3103.966662494515
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1598279.465116279,
+            "upper_bound": 1647573.5854166665
+          },
+          "point_estimate": 1641595.1319444445,
+          "standard_error": 19600.45779840323
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8248.671948976402,
+            "upper_bound": 62225.490420927184
+          },
+          "point_estimate": 36984.36266964101,
+          "standard_error": 13771.351851592044
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1615278.140997096,
+            "upper_bound": 1630911.393375713
+          },
+          "point_estimate": 1622928.6223289494,
+          "standard_error": 3995.676901354549
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 28008.963970475594,
+            "upper_bound": 35233.60875038662
+          },
+          "point_estimate": 31258.03333331373,
+          "standard_error": 1901.8911917304044
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 496355.6016530573,
+            "upper_bound": 501030.2358917843
+          },
+          "point_estimate": 498679.10342474555,
+          "standard_error": 1192.9616888590303
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 489249.5036231884,
+            "upper_bound": 503673.4
+          },
+          "point_estimate": 501815.5384615385,
+          "standard_error": 6013.330323569686
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8004.722329431703,
+            "upper_bound": 18904.85123952284
+          },
+          "point_estimate": 18343.580621077457,
+          "standard_error": 3610.9472261260557
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 496253.26369728695,
+            "upper_bound": 503035.11617610365
+          },
+          "point_estimate": 499589.70117925224,
+          "standard_error": 1734.8973466054335
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11184.982507610132,
+            "upper_bound": 12682.697396335623
+          },
+          "point_estimate": 12012.386708316257,
+          "standard_error": 381.212993157433
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/131072",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 435048.31201396673,
+            "upper_bound": 439697.3015826425
+          },
+          "point_estimate": 437372.5083892705,
+          "standard_error": 1185.3009302214734
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 428662.27489481063,
+            "upper_bound": 446795.54814814817
+          },
+          "point_estimate": 445477.38434343436,
+          "standard_error": 7879.464966148404
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 6003.658445989057,
+            "upper_bound": 17035.29040980227
+          },
+          "point_estimate": 12729.816029758147,
+          "standard_error": 2845.780985112292
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 431077.4887872154,
+            "upper_bound": 437255.3061346155
+          },
+          "point_estimate": 434058.2107590759,
+          "standard_error": 1582.281798579225
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11331.73586737069,
+            "upper_bound": 12323.370920182135
+          },
+          "point_estimate": 11910.40046683455,
+          "standard_error": 253.44129682633852
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 630469.7810975449,
+            "upper_bound": 635626.4217513886
+          },
+          "point_estimate": 633041.5907257643,
+          "standard_error": 1316.8662859811109
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 620086.0947368421,
+            "upper_bound": 642983.6666666666
+          },
+          "point_estimate": 640468.1428571428,
+          "standard_error": 9286.444326941364
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 1837.9720153494814,
+            "upper_bound": 24130.34090486698
+          },
+          "point_estimate": 14454.5744040943,
+          "standard_error": 5680.533494271893
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 628037.7447885309,
+            "upper_bound": 635449.5218668854
+          },
+          "point_estimate": 631685.9259952712,
+          "standard_error": 1899.8656329490832
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12662.782545408123,
+            "upper_bound": 13756.201308247124
+          },
+          "point_estimate": 13271.903762408394,
+          "standard_error": 277.9343543765359
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 573718.6779020695,
+            "upper_bound": 578790.4780216543
+          },
+          "point_estimate": 576256.7127804362,
+          "standard_error": 1296.8999412246094
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 564120.3423976607,
+            "upper_bound": 583010.7
+          },
+          "point_estimate": 580512.5854166667,
+          "standard_error": 7227.043203620643
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3224.717652472662,
+            "upper_bound": 22234.05639754415
+          },
+          "point_estimate": 19099.479021820393,
+          "standard_error": 5266.665500802737
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 571948.0775687395,
+            "upper_bound": 579512.8455139194
+          },
+          "point_estimate": 575642.2454440668,
+          "standard_error": 1925.395324514258
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12326.848398851173,
+            "upper_bound": 13520.989126895141
+          },
+          "point_estimate": 13011.354318021979,
+          "standard_error": 303.81004855569824
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/262144",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 464089.6542348478,
+            "upper_bound": 469217.6593587769
+          },
+          "point_estimate": 466645.3765173017,
+          "standard_error": 1308.4543874084463
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 457638.7578055308,
+            "upper_bound": 470031.7833333333
+          },
+          "point_estimate": 468266.1648148148,
+          "standard_error": 5266.057000000725
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12292.907951742021,
+            "upper_bound": 20391.15310360736
+          },
+          "point_estimate": 19104.52596304909,
+          "standard_error": 2887.0359254809214
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 464687.9197869066,
+            "upper_bound": 471587.8973497831
+          },
+          "point_estimate": 468069.428614354,
+          "standard_error": 1766.7366144681062
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12250.883247330721,
+            "upper_bound": 13933.098868547606
+          },
+          "point_estimate": 13196.101234221538,
+          "standard_error": 428.4328651367819
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 611329.2024352414,
+            "upper_bound": 616546.2757126028
+          },
+          "point_estimate": 613909.8997276482,
+          "standard_error": 1337.2846062330266
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 601554.6470748547,
+            "upper_bound": 623290.0678571428
+          },
+          "point_estimate": 620779.8611111111,
+          "standard_error": 9004.666586696241
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2606.4782780050805,
+            "upper_bound": 26542.25241929804
+          },
+          "point_estimate": 18416.559764707392,
+          "standard_error": 6786.516557513445
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 608707.1594762481,
+            "upper_bound": 615631.9267224682
+          },
+          "point_estimate": 612105.0622284616,
+          "standard_error": 1769.5893954706569
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12231.61745016422,
+            "upper_bound": 14911.287089730165
+          },
+          "point_estimate": 13395.93998837107,
+          "standard_error": 727.1898925711635
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 574560.6336520931,
+            "upper_bound": 579514.6759579956
+          },
+          "point_estimate": 577035.3121937118,
+          "standard_error": 1265.5942382931714
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 564753.3321158008,
+            "upper_bound": 586276.7
+          },
+          "point_estimate": 584255.125,
+          "standard_error": 8791.539570508516
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2526.441258459368,
+            "upper_bound": 19387.125893309712
+          },
+          "point_estimate": 14451.707539859452,
+          "standard_error": 5014.682381427079
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 571778.0700263439,
+            "upper_bound": 578949.4325323926
+          },
+          "point_estimate": 575275.200301463,
+          "standard_error": 1828.6023016827428
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12215.005567863433,
+            "upper_bound": 13123.385403918404
+          },
+          "point_estimate": 12746.795760835284,
+          "standard_error": 231.28553215104586
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/524288",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 487372.80961962277,
+            "upper_bound": 492367.41170606844
+          },
+          "point_estimate": 489871.0997014138,
+          "standard_error": 1278.6830151489141
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 478254.2681942171,
+            "upper_bound": 500857.26666666666
+          },
+          "point_estimate": 496015.76666666666,
+          "standard_error": 8941.694258845204
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3661.7213697254083,
+            "upper_bound": 17821.598967665595
+          },
+          "point_estimate": 17402.64845589838,
+          "standard_error": 5235.662599597716
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 485505.7220256812,
+            "upper_bound": 492655.6550297433
+          },
+          "point_estimate": 488987.7086419388,
+          "standard_error": 1823.0081559560217
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12323.096911824237,
+            "upper_bound": 13233.468444394806
+          },
+          "point_estimate": 12862.581445274242,
+          "standard_error": 232.07249270207595
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/65536",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 408191.7939158633,
+            "upper_bound": 414154.17989516933
+          },
+          "point_estimate": 411158.93588635715,
+          "standard_error": 1523.3301795215154
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 399296.6666666667,
+            "upper_bound": 418339.2
+          },
+          "point_estimate": 416834.8214285714,
+          "standard_error": 7617.752601239359
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8470.73307505304,
+            "upper_bound": 26186.998601754487
+          },
+          "point_estimate": 24624.503114199877,
+          "standard_error": 5796.316756898941
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 404492.5645553717,
+            "upper_bound": 414279.3947475469
+          },
+          "point_estimate": 409094.2358524211,
+          "standard_error": 2503.6432532882336
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 13844.034350431779,
+            "upper_bound": 16828.84532279563
+          },
+          "point_estimate": 15339.277117978674,
+          "standard_error": 766.4515660878928
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k5/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k5",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 569660.1137842603,
+            "upper_bound": 574396.0215381138
+          },
+          "point_estimate": 572019.8513948349,
+          "standard_error": 1208.4342267673949
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 561318.9836956522,
+            "upper_bound": 578512.4230769231
+          },
+          "point_estimate": 576606.0208333333,
+          "standard_error": 7190.186324361386
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4111.490370089509,
+            "upper_bound": 23293.12398859947
+          },
+          "point_estimate": 21727.57823537896,
+          "standard_error": 6108.303301777737
+        },
+        "slope": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 568266.414390348,
+            "upper_bound": 575001.4187286624
+          },
+          "point_estimate": 571554.9772159007,
+          "standard_error": 1722.1517327282038
+        },
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11153.023870335752,
+            "upper_bound": 13121.243207662963
+          },
+          "point_estimate": 12131.725341717516,
+          "standard_error": 506.01551826149245
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/1048576",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "1048576"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3039381.968205881,
+            "upper_bound": 3055685.258720589
+          },
+          "point_estimate": 3047528.239999999,
+          "standard_error": 4166.476582512576
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3009652.6470588236,
+            "upper_bound": 3081871.3529411764
+          },
+          "point_estimate": 3074784.705882353,
+          "standard_error": 30051.59008520986
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 15036.528933047903,
+            "upper_bound": 61668.266240463825
+          },
+          "point_estimate": 49051.03522328822,
+          "standard_error": 12136.38832569255
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 40203.78695234165,
+            "upper_bound": 43084.42390972089
+          },
+          "point_estimate": 41894.50490495694,
+          "standard_error": 734.223245447642
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/131072",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "131072"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2557982.9111249987,
+            "upper_bound": 2569952.4444499994
+          },
+          "point_estimate": 2563955.0999999996,
+          "standard_error": 3059.6586459639097
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2536408.125,
+            "upper_bound": 2586443.4
+          },
+          "point_estimate": 2579720.425,
+          "standard_error": 21099.638729116534
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10128.974760175304,
+            "upper_bound": 44123.91727164394
+          },
+          "point_estimate": 42857.369179129804,
+          "standard_error": 11290.699371129227
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 29381.043229244195,
+            "upper_bound": 31701.536647045516
+          },
+          "point_estimate": 30725.78455122888,
+          "standard_error": 594.9077829847323
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/16777216",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "16777216"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4235698.751145834,
+            "upper_bound": 4253240.996083333
+          },
+          "point_estimate": 4244435.618333332,
+          "standard_error": 4484.0987240300565
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4202574.333333333,
+            "upper_bound": 4278564.375
+          },
+          "point_estimate": 4271147.083333334,
+          "standard_error": 32958.5543926865
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 11311.311174185465,
+            "upper_bound": 64277.00990885496
+          },
+          "point_estimate": 50963.50924521592,
+          "standard_error": 14797.84398434132
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 43099.18654595662,
+            "upper_bound": 46144.661002975285
+          },
+          "point_estimate": 44909.87127972285,
+          "standard_error": 777.1767423200413
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/2097152",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "2097152"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3352350.95340625,
+            "upper_bound": 3367350.536875
+          },
+          "point_estimate": 3359847.97125,
+          "standard_error": 3814.4329217795303
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3324189.1875,
+            "upper_bound": 3385164.90625
+          },
+          "point_estimate": 3376536.59375,
+          "standard_error": 21516.496904601157
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 12273.889207094908,
+            "upper_bound": 59933.13097972423
+          },
+          "point_estimate": 46964.08770997077,
+          "standard_error": 12899.971182709593
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 36541.20578487094,
+            "upper_bound": 39836.45193547904
+          },
+          "point_estimate": 38440.08604268184,
+          "standard_error": 837.3603405492998
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/262144",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "262144"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2483760.544761903,
+            "upper_bound": 2498048.0419999994
+          },
+          "point_estimate": 2490712.314761905,
+          "standard_error": 3661.19515422207
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2462530.8571428573,
+            "upper_bound": 2509740.0476190476
+          },
+          "point_estimate": 2504935.904761905,
+          "standard_error": 19278.458172158324
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 21175.128224066768,
+            "upper_bound": 55226.107719540596
+          },
+          "point_estimate": 40871.15117439207,
+          "standard_error": 7453.907251747976
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 29755.45773047708,
+            "upper_bound": 46285.87499035707
+          },
+          "point_estimate": 36713.93914886875,
+          "standard_error": 4920.42716972971
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/33554432",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "33554432"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4149678.744019229,
+            "upper_bound": 4164310.569115385
+          },
+          "point_estimate": 4156999.1038461537,
+          "standard_error": 3741.676012560537
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4124583.692307692,
+            "upper_bound": 4184471.9615384615
+          },
+          "point_estimate": 4176340.230769231,
+          "standard_error": 23295.9826519081
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 18231.189737869823,
+            "upper_bound": 56984.927472930765
+          },
+          "point_estimate": 41442.88897193374,
+          "standard_error": 11117.43737686767
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 35837.08974135312,
+            "upper_bound": 38724.38073453869
+          },
+          "point_estimate": 37544.753160735905,
+          "standard_error": 732.3826837970804
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/4194304",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "4194304"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3858740.671214287,
+            "upper_bound": 3876389.5560892834
+          },
+          "point_estimate": 3867297.8828571416,
+          "standard_error": 4499.628876451871
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 3829866.0,
+            "upper_bound": 3894320.5357142854
+          },
+          "point_estimate": 3890665.5357142854,
+          "standard_error": 26551.796731359675
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 13114.391017172968,
+            "upper_bound": 75532.11465903731
+          },
+          "point_estimate": 37438.93223532648,
+          "standard_error": 14534.308196782247
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 37397.375177783644,
+            "upper_bound": 56181.894834639796
+          },
+          "point_estimate": 45139.209559905976,
+          "standard_error": 5714.780594425411
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/524288",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "524288"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2651671.2299999995,
+            "upper_bound": 2663233.3897999986
+          },
+          "point_estimate": 2657454.1195,
+          "standard_error": 2961.1656191916704
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2630706.55,
+            "upper_bound": 2677355.3074999996
+          },
+          "point_estimate": 2668264.7,
+          "standard_error": 18934.901122908734
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 8728.214305042668,
+            "upper_bound": 48534.763388335705
+          },
+          "point_estimate": 46451.96988031275,
+          "standard_error": 11628.841566719857
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 27701.93293595102,
+            "upper_bound": 32212.7599194878
+          },
+          "point_estimate": 29810.330725532036,
+          "standard_error": 1175.8588500681321
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/65536",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "65536"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2492060.848571429,
+            "upper_bound": 2503025.1027142857
+          },
+          "point_estimate": 2497492.351904762,
+          "standard_error": 2794.0820020421106
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 2473332.8095238097,
+            "upper_bound": 2516949.619047619
+          },
+          "point_estimate": 2512400.428571428,
+          "standard_error": 18477.8657715988
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 10587.70531203092,
+            "upper_bound": 40433.89008215525
+          },
+          "point_estimate": 37387.00593624874,
+          "standard_error": 8917.261130975006
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 26756.128152162706,
+            "upper_bound": 29047.557935064826
+          },
+          "point_estimate": 28073.777299455192,
+          "standard_error": 585.8334747629686
+        }
+      }
+    },
+    {
+      "benchmark": "profile_v6_nearest_n_eytzinger/f64/nearest_n_k50/8388608",
+      "metadata": {
+        "function_id": "nearest_n_k50",
+        "group_id": "profile_v6_nearest_n_eytzinger/f64",
+        "throughput": {
+          "Elements": 1000
+        },
+        "value_str": "8388608"
+      },
+      "estimates": {
+        "mean": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4058534.7756346148,
+            "upper_bound": 4074001.854942307
+          },
+          "point_estimate": 4066256.1630769228,
+          "standard_error": 3946.2022547034326
+        },
+        "median": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 4031638.5384615385,
+            "upper_bound": 4096766.846153846
+          },
+          "point_estimate": 4090969.8846153845,
+          "standard_error": 28195.683199529405
+        },
+        "median_abs_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 15457.644348648586,
+            "upper_bound": 57197.16736147032
+          },
+          "point_estimate": 44666.916660850104,
+          "standard_error": 10797.194936867616
+        },
+        "slope": null,
+        "std_dev": {
+          "confidence_interval": {
+            "confidence_level": 0.95,
+            "lower_bound": 37843.43280663366,
+            "upper_bound": 40790.6599913855
+          },
+          "point_estimate": 39556.735805278724,
+          "standard_error": 753.1506888248264
+        }
+      }
+    }
+  ]
+}
