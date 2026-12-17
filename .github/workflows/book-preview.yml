@@ -43,7 +43,20 @@ jobs:
         run: cargo build --lib
 
       - name: Test book
-        run: mdbook test docs/book -L target/mdbook-test/debug/deps
+        run: |
+          set -euo pipefail
+          rlib="$(find "$PWD/target/mdbook-test" -name 'libkiddo-*.rlib' -print -quit)"
+          test -n "$rlib"
+          deps_dir="$(dirname "$rlib")"
+          rustdoc_bin="$(command -v rustdoc)"
+          mkdir -p target/mdbook-rustdoc
+          cat > target/mdbook-rustdoc/rustdoc <<EOF
+          #!/bin/sh
+          exec "$rustdoc_bin" --extern kiddo="$rlib" "\$@"
+          EOF
+          chmod +x target/mdbook-rustdoc/rustdoc
+          PATH="$PWD/target/mdbook-rustdoc:$PATH" \
+            mdbook test docs/book -L "$deps_dir"
 
       - name: Build book preview
         env:

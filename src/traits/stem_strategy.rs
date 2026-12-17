@@ -319,8 +319,12 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
         unimplemented!();
     }
 
-    /// Get leaf index for a query point. Default uses simple while loop.
-    /// Block-based strategies override with unrolled loops.
+    /// Get the leaf index for a query point using checked scalar traversal.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `K` is zero or traversal accesses a missing stem or query dimension.
+    #[inline(always)]
     fn get_leaf_idx<A: Axis<Coord = A>, const K: usize>(
         stems: &[A],
         query: &[A; K],
@@ -329,16 +333,40 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     where
         Self: Sized,
     {
+        assert!(K > 0, "leaf traversal requires at least one dimension");
         let stems_ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
         let mut stem_strat = Self::new(stems_ptr);
 
         while stem_strat.level() <= max_stem_level {
-            let pivot = unsafe { stems.get_unchecked(stem_strat.stem_idx()) };
-            let is_right = unsafe { *query.get_unchecked(stem_strat.dim::<K>()) } >= *pivot;
+            let pivot = stems[stem_strat.stem_idx()];
+            let is_right = query[stem_strat.dim::<K>()] >= pivot;
             stem_strat.traverse::<A, K>(is_right);
         }
 
         stem_strat.leaf_idx()
+    }
+
+    /// Get the leaf index using unchecked traversal.
+    ///
+    /// # Safety
+    ///
+    /// `K` must be nonzero. `stems` must use this strategy's layout and pivot
+    /// ordering for `A` and `K`, and contain every stem reachable through
+    /// `max_stem_level` (inclusive),
+    /// including any padding read by SIMD block loads. The depth and all traversal
+    /// indices must fit the strategy's index representation. Any strategy-specific
+    /// alignment and block-height requirements must also hold.
+    ///
+    /// The default implementation calls the checked version to prevent a breaking change
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
+        stems: &[A],
+        query: &[A; K],
+        max_stem_level: i32,
+    ) -> usize
+    where
+        Self: Sized,
+    {
+        Self::get_leaf_idx(stems, query, max_stem_level)
     }
 
     /// Single step of backtracking traversal.
@@ -667,6 +695,112 @@ mod tests {
         fn child_indices<A: Axis<Coord = A>>(&self) -> (usize, usize) {
             (self.state.stem_idx * 2 + 1, self.state.stem_idx * 2 + 2)
         }
+
+        unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
+            stems: &[A],
+            query: &[A; K],
+            max_stem_level: i32,
+        ) -> usize {
+            let mut strat = Self::new_no_ptr();
+            while strat.level() <= max_stem_level {
+                // SAFETY: The caller guarantees the traversal indices are in bounds.
+                let pivot = unsafe { *stems.get_unchecked(strat.stem_idx()) };
+                let is_right = unsafe { *query.get_unchecked(strat.dim::<K>()) } >= pivot;
+                strat.traverse::<A, K>(is_right);
+            }
+            strat.leaf_idx()
+        }
+    }
+
+    #[test]
+    fn get_leaf_idx_unchecked_matches_checked_for_test_strategy() {
+        let stems = [0.0f32; 8];
+        let query = [1.0, -1.0];
+        // SAFETY: Two levels of this test strategy fit in the supplied storage.
+        let unchecked = unsafe { TestStemStrategy::get_leaf_idx_unchecked(&stems, &query, 1) };
+        assert_eq!(unchecked, TestStemStrategy::get_leaf_idx(&stems, &query, 1));
+        assert_eq!(unchecked, 2);
+    }
+
+    fn check_leaf_routing<S: StemStrategy, A: Axis<Coord = A>, const K: usize>(
+        stems: &[A],
+        queries: &[[A; K]],
+    ) {
+        for max_stem_level in -1..=8 {
+            for query in queries {
+                // SAFETY: The fixtures contain all reachable stems and full block padding.
+                let unchecked = unsafe { S::get_leaf_idx_unchecked(stems, query, max_stem_level) };
+                assert_eq!(
+                    S::get_leaf_idx(stems, query, max_stem_level),
+                    unchecked,
+                    "{}: K={K}, max_stem_level={max_stem_level}, query={query:?}",
+                    std::any::type_name::<S>(),
+                );
+            }
+        }
+        assert!(std::panic::catch_unwind(|| S::get_leaf_idx(&[0u8; 4], &[0u8; 4], 2)).is_err());
+        assert!(std::panic::catch_unwind(|| S::get_leaf_idx::<u8, 0>(&[], &[], 0)).is_err());
+        assert_eq!(S::get_leaf_idx::<u8, 1>(&[], &[0], -1), 0);
+    }
+
+    #[test]
+    fn get_leaf_idx_checked_matches_unchecked_across_strategies() {
+        use crate::stem_strategy::donnelly::core::DonnellyCore;
+        use crate::stem_strategy::donnelly::*;
+        use crate::stem_strategy::eytzinger::{Eytzinger, EytzingerNoPf};
+
+        macro_rules! check {
+            ($($strategy:ty),+ $(,)?) => {$(
+                let bh = <$strategy>::BLOCK_SIZE;
+                let stems32: Vec<f32> = (0usize..65536).map(|i| {
+                    let local = i % (1 << bh);
+                    if local == (1 << bh) - 1 {
+                        return f32::INFINITY;
+                    }
+                    let depth = (local + 1).ilog2() as usize;
+                    let column = local + 1 - (1 << depth);
+                    let rank = (2 * column + 1) << (bh - depth - 1);
+                    rank as f32 / (1 << bh) as f32 - 0.5
+                }).collect();
+                let stems64: Vec<f64> = stems32.iter().map(|&v| v as f64).collect();
+                check_leaf_routing::<$strategy, _, 1>(&stems32, &[[-6.0], [0.0], [6.0]]);
+                check_leaf_routing::<$strategy, _, 3>(&stems32, &[[-6.0, 0.0, 6.0], [6.0, -6.0, 0.0]]);
+                check_leaf_routing::<$strategy, _, 4>(&stems64, &[[-6.0, 0.0, 6.0, 1.0], [6.0, -6.0, 0.0, -1.0]]);
+                check_leaf_routing::<$strategy, _, 3>(&stems64, &[[-6.0, 0.0, 6.0], [6.0, -6.0, 0.0]]);
+            )+};
+        }
+        check!(
+            Eytzinger,
+            EytzingerNoPf,
+            DonnellyCore<3>,
+            DonnellyCore<4>,
+            Donnelly<3>,
+            Donnelly<4>,
+            Donnelly<5>,
+            DonnellyNoPf<3>,
+            DonnellyNoPf<4>,
+            DonnellyNoPf<5>,
+            DonnellyUnrolled<3>,
+            DonnellyUnrolled<4>,
+            DonnellyUnrolled<5>,
+            DonnellyUnrolled<6>,
+            DonnellyUnrolled<7>,
+            DonnellyUnrolledBlockDim<3>,
+            DonnellyUnrolledBlockDim<4>,
+            DonnellyUnrolledBlockDim<5>,
+            DonnellyUnrolledBlockDim<6>,
+            DonnellyUnrolledBlockDim<7>,
+            DonnellySimdDescent<3>,
+            DonnellySimdDescent<4>,
+            DonnellySimdInitialDescent<3>,
+            DonnellySimdInitialDescent<4>,
+            DonnellySimdFull<3>,
+            DonnellySimdFull<4>,
+            DonnellyCyclicSimdDescent<3>,
+            DonnellyCyclicSimdDescent<4>,
+            DonnellyCyclicSimdFull<3>,
+            DonnellyCyclicSimdFull<4>,
+        );
     }
 
     #[test]

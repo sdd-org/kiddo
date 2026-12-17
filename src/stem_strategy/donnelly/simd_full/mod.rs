@@ -709,7 +709,7 @@ impl StemStrategy for DonnellySimdFull<3> {
         self.core.child_indices::<A>()
     }
 
-    fn get_leaf_idx<A: Axis<Coord = A>, const K2: usize>(
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K2: usize>(
         stems: &[A],
         query: &[A; K2],
         max_stem_level: i32,
@@ -1182,7 +1182,7 @@ impl crate::StemStrategy for DonnellySimdFull<4> {
         self.core.child_indices::<A>()
     }
 
-    fn get_leaf_idx<A: Axis<Coord = A>, const K2: usize>(
+    unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K2: usize>(
         stems: &[A],
         query: &[A; K2],
         max_stem_level: i32,

@@ -39,6 +39,7 @@ MATRIX_COLORS = (
     "#00838f",
 )
 CONSTRUCTION_GROUP_PREFIX = "profile_v6_construction/"
+LEAF_STRATEGY_SUITE = "v6-leaf-strategies"
 
 
 @dataclass(frozen=True)
@@ -402,6 +403,112 @@ def matrix_change_score(series: list[tuple[str, list[Point], list[Point]]]) -> f
     return sum(change_score(baseline, variant) for _, baseline, variant in series)
 
 
+def render_leaf_strategy_chart(
+    plt: Any,
+    group_id: str,
+    series: dict[str, list[Point]],
+    result_key: str,
+    output_path: Path,
+) -> None:
+    """Compare every strategy in one run, including ones absent from the baseline."""
+    labels = {
+        "flat": "FlatVec",
+        "arena": "VecOfArenas",
+        "vec_of_arrays": "VecOfArrays",
+        "vec_of_array_structs_with_overflow": "VecOfArrayStructsWithOverflow",
+    }
+    order = {name: index for index, name in enumerate(labels)}
+    figure, axis = plt.subplots(figsize=(11, 7))
+    ticks: set[float] = set()
+    for index, name in enumerate(sorted(series, key=lambda name: (order.get(name, len(order)), name))):
+        points = series[name]
+        color = MATRIX_COLORS[index % len(MATRIX_COLORS)]
+        x = [point.tree_log2 for point in points]
+        ticks.update(x)
+        axis.plot(
+            x, [point.duration_ns for point in points], marker="o", linewidth=2,
+            label=labels.get(name, name), color=color,
+        )
+        axis.fill_between(
+            x, [point.lower_ns for point in points], [point.upper_ns for point in points],
+            color=color, alpha=0.12,
+        )
+    axis.set_xticks(sorted(ticks))
+    axis.set_xlabel("log2(tree size)")
+    axis.set_ylabel("Mean duration per query (ns)")
+    axis.set_ylim(bottom=0)
+    configuration = group_id.removeprefix("profile_v6_leaf_strategies/")
+    title = "Leaf strategies"
+    if len(series) == 1:
+        name = next(iter(series))
+        title = f"Leaf strategy: {labels.get(name, name)}"
+    axis.set_title(f"{title}: {configuration}\nSame run: {result_key} — means and confidence intervals")
+    axis.grid(True, alpha=0.25)
+    axis.legend()
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=140)
+    plt.close(figure)
+
+
+def is_leaf_strategy_overview(file_name: str) -> bool:
+    return file_name.startswith(f"{RESULT_PREFIX}{LEAF_STRATEGY_SUITE}-") and "-all-strategies-" in file_name
+
+
+def generate_leaf_strategy_charts(
+    plt: Any,
+    result_key: str,
+    results_dir: Path,
+    output_dir: Path,
+    paths_seen: set[Path],
+    baseline_suffix: str,
+) -> tuple[list[tuple[str, Path]], list[dict[str, str | float]]]:
+    charts: list[tuple[str, Path]] = []
+    metadata: list[dict[str, str | float]] = []
+    suffix = f"-{result_key}.json"
+    for path in sorted(results_dir.glob(f"{RESULT_PREFIX}{LEAF_STRATEGY_SUITE}*{suffix}")):
+        suite = path.name[len(RESULT_PREFIX):-len(suffix)]
+        if suite != LEAF_STRATEGY_SUITE and not suite.startswith(f"{LEAF_STRATEGY_SUITE}-"):
+            continue
+        baseline_path = results_dir / f"{RESULT_PREFIX}{suite}{baseline_suffix}"
+        baseline = result_series(baseline_path) if baseline_path.is_file() else {}
+        groups: dict[str, dict[str, list[Point]]] = {}
+        for key, points in result_series(path).items():
+            groups.setdefault(key.group_id, {})[key.function_id] = points
+        for group_id, series in sorted(groups.items()):
+            key = SeriesKey(group_id, "all-strategies")
+            chart_path = unique_chart_path(output_dir, suite, key, result_key, paths_seen)
+            render_leaf_strategy_chart(plt, group_id, series, result_key, chart_path)
+            title = f"Leaf strategies in this run: {group_id}"
+            charts.append((title, chart_path))
+            metadata.append({
+                "title": title,
+                "file_name": chart_path.name,
+                "suite": suite,
+                "group_id": group_id,
+                "function_id": "all-strategies",
+                "chart_kind": "leaf-strategy-overview",
+                "change_score": 0.0,
+            })
+            for name, points in sorted(series.items()):
+                key = SeriesKey(group_id, name)
+                if key in baseline:
+                    continue
+                chart_path = unique_chart_path(output_dir, suite, key, result_key, paths_seen)
+                render_leaf_strategy_chart(plt, group_id, {name: points}, result_key, chart_path)
+                title = f"Leaf strategy in this run: {group_id} / {name}"
+                charts.append((title, chart_path))
+                metadata.append({
+                    "title": title,
+                    "file_name": chart_path.name,
+                    "suite": suite,
+                    "group_id": group_id,
+                    "function_id": name,
+                    "chart_kind": "leaf-strategy-current",
+                    "change_score": 0.0,
+                })
+    return charts, metadata
+
+
 def render_scratch_chart(plt: Any, suite: str, scalar: str,
                          series: dict[SeriesKey, list[Point]], output_path: Path) -> None:
     figure, axis = plt.subplots(figsize=(10, 6))
@@ -454,7 +561,7 @@ def change_score(baseline: list[Point], variant: list[Point]) -> float:
 def write_html(
     output_path: Path,
     variant_key: str,
-    baseline_key: str,
+    baseline_key: str | None,
     v5_baseline_key: str | None,
     charts: list[tuple[str, Path]],
 ) -> None:
@@ -470,7 +577,7 @@ def write_html(
             "</section>"
         )
 
-    comparison = f"{baseline_key} vs {variant_key}"
+    comparison = f"{baseline_key} vs {variant_key}" if baseline_key is not None else variant_key
     if v5_baseline_key is not None:
         comparison += f" with {v5_baseline_key}"
     document = f"""<!doctype html>
@@ -488,7 +595,7 @@ def write_html(
 </head>
 <body>
   <h1>Benchmark run: {html.escape(comparison)}</h1>
-  <p>{len(charts)} charts generated from matching result-file pairs.</p>
+  <p>{len(charts)} charts generated from the available result exports.</p>
   {''.join(sections)}
 </body>
 </html>
@@ -682,15 +789,16 @@ def generate_charts(
             else:
                 dist_metric_pairs[isa] = (baseline_path, variant_path)
 
-    if not pairs and not dist_metric_pairs:
+    paths_seen: set[Path] = set()
+    charts, metadata = generate_leaf_strategy_charts(
+        plt, variant_key, results_dir, output_dir, paths_seen, baseline_suffix
+    )
+    if not pairs and not dist_metric_pairs and not charts:
         raise RuntimeError(
             f"no {baseline_key!r}/result pairs found for variant {variant_key!r} "
             f"in {results_dir}"
         )
 
-    charts: list[tuple[str, Path]] = []
-    metadata: list[dict[str, str | float]] = []
-    paths_seen: set[Path] = set()
     v5_cache: dict[Path, dict[tuple[str, str], list[Point]]] = {}
     used_v5_baseline = False
     for suite, baseline_path, variant_path in pairs:
@@ -761,7 +869,7 @@ def generate_charts(
     write_html(
         html_path,
         variant_key,
-        baseline_key,
+        baseline_key if any(entry.get("chart_kind") not in {"leaf-strategy-overview", "leaf-strategy-current"} for entry in metadata) else None,
         v5_baseline_key if used_v5_baseline else None,
         charts,
     )
