@@ -207,3 +207,11 @@ jobs:
             kd_tree_fuzz_failures.json
             Cargo.lock
           if-no-files-found: ignore
+
+  miri:
+    name: Miri after fuzz
+    needs: fuzz-v6
+    if: success()
+    uses: ./.github/workflows/miri.yml
+    with:
+      ref: ${{ inputs.head_sha || github.sha }}

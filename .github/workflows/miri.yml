@@ -1,0 +1,88 @@
+name: Miri
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 3 * * 1"
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to run Miri against
+        required: false
+        type: string
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: miri-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  miri:
+    name: Miri targeted checks
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'miri')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MIRIFLAGS: -Zmiri-backtrace=full
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Install nightly Rust with Miri
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: nightly
+          components: miri,rust-src
+          build-warnings: ""
+
+      - name: Miri mutable split
+        run: cargo miri test --test mutable_split
+
+      - name: Miri scalar offset restore
+        run: cargo miri test --test scalar_off_restore
+
+      - name: Miri mirror selection
+        run: cargo miri test --lib test_mirror_select_nth_unstable_by_miri
+
+      - name: Miri cyclic SIMD prepared lanes
+        run: |
+          cargo miri test --lib f64_block3_honours_every_k4_start_phase
+          cargo miri test --lib f32_block4_honours_every_k3_start_phase
+
+      - name: Miri Donnelly core traversal
+        run: cargo miri test --lib stem_strategies::donnelly::core::tests::donnelly_core_
+
+      - name: Miri axis and stem strategy helpers
+        run: |
+          cargo miri test --lib traits::axis::tests::
+          cargo miri test --lib default_backtracking_traverse_step
+
+      - name: Miri serial integration coverage
+        run: >-
+          cargo miri test --test construction_errors
+          --test fixed_float_distance_queries --test custom_query_metric
+          --test custom_metric_block_fallback --test string_data_test
+
+      - name: Miri tree-to-tree nearest one
+        run: cargo miri test --test tree_radius_join dual_tree_nearest_one_matches_brute_force
+
+      - name: Miri VecOfArrays remove
+        run: cargo miri test --lib vec_of_arrays_remove_from_leaf_removes_only_matching_entries_and_compacts
+
+      - name: Miri VecOfArrays replace
+        run: cargo miri test --lib vec_of_arrays_replace_item_in_leaf_replaces_only_first_exact_match
+
+      - name: Miri VecOfArrays split
+        run: cargo miri test --lib vec_of_arrays_split_leaf_handles_pivot_idx_zero_by_scanning_right
+
+      - name: Miri VecOfArenas decoding
+        run: cargo miri test --lib vec_of_arenas_decodes_tiled_points_and_items
+
+      - name: Miri external leaf strategy
+        run: cargo miri test --test custom_leaf_strategy external_leaf_strategy_supports_build_and_execute_query

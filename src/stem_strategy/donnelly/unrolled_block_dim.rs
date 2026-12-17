@@ -133,7 +133,7 @@ macro_rules! impl_donnelly_unrolled_block_dim_strategy {
                 unimplemented!()
             }
 
-            fn get_leaf_idx<A: Axis<Coord = A>, const K2: usize>(
+            unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K2: usize>(
                 stems: &[A],
                 query: &[A; K2],
                 max_stem_level: i32,
