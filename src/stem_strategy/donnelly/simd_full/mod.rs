@@ -505,7 +505,7 @@ pub mod cargo_asm {
     /// Hook for cargo-asm to render the exact Block3 traversal step directly.
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_block3_exact_step_f64_cargo_asm_hook(
+    pub unsafe fn donnelly_block3_exact_step_f64_cargo_asm_hook(
         stem_strat: &mut DonnellySimdFull<3>,
         stems: &[f64],
         query: &[f64; 3],
@@ -519,19 +519,21 @@ pub mod cargo_asm {
         best_dist: f64,
         stack: &mut <DonnellySimdFull<3> as StemStrategy>::Stack<f64, 3>,
     ) -> bool {
-        stem_strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
-            stems,
-            query,
-            query_wide,
-            lower,
-            upper,
-            off,
-            dim,
-            rd,
-            max_stem_level,
-            best_dist,
-            stack,
-        )
+        unsafe {
+            stem_strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
+                stems,
+                query,
+                query_wide,
+                lower,
+                upper,
+                off,
+                dim,
+                rd,
+                max_stem_level,
+                best_dist,
+                stack,
+            )
+        }
     }
 
     /// Hook for cargo-asm to render the pending-pop fast path directly.

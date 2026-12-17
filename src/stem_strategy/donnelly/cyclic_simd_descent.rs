@@ -569,32 +569,32 @@ mod cargo_asm {
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block3_f64_k3_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block3_f64_k3_cargo_asm_hook(
         stems: &[f64],
         query: &[f64; 3],
         block_base: usize,
     ) -> u8 {
-        <f64 as Axis>::compare_cyclic_block::<3, 3>(stems, query, block_base, 0)
+        unsafe { <f64 as Axis>::compare_cyclic_block::<3, 3>(stems, query, block_base, 0) }
     }
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block4_f32_k4_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block4_f32_k4_cargo_asm_hook(
         stems: &[f32],
         query: &[f32; 4],
         block_base: usize,
     ) -> u8 {
-        <f32 as Axis>::compare_cyclic_block::<4, 4>(stems, query, block_base, 0)
+        unsafe { <f32 as Axis>::compare_cyclic_block::<4, 4>(stems, query, block_base, 0) }
     }
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block3_f64_prepared_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block3_f64_prepared_cargo_asm_hook(
         stems: &[f64],
         query_lanes: &[MaybeUninit<f64>; 16],
         block_base: usize,
     ) -> u8 {
-        <f64 as Axis>::compare_prepared_cyclic_block::<3>(stems, query_lanes, block_base)
+        unsafe { <f64 as Axis>::compare_prepared_cyclic_block::<3>(stems, query_lanes, block_base) }
     }
 
     #[inline(never)]
