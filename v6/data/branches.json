@@ -20,11 +20,11 @@
   {
     "benchmark_variant": "leaf",
     "branch_path_key": "feat-vec-of-array-structs-overflow",
-    "latest_run_id": "20261216T191518Z-8392402cbd78",
-    "latest_run_page_path": "branches/feat-vec-of-array-structs-overflow/history/20261216T191518Z-8392402cbd78/index.html",
-    "latest_run_page_url": "https://sdd-org.github.io/kiddo/v6/branches/feat-vec-of-array-structs-overflow/history/20261216T191518Z-8392402cbd78/index.html",
+    "latest_run_id": "20261217T082242Z-67156785ccc0",
+    "latest_run_page_path": "branches/feat-vec-of-array-structs-overflow/history/20261217T082242Z-67156785ccc0/index.html",
+    "latest_run_page_url": "https://sdd-org.github.io/kiddo/v6/branches/feat-vec-of-array-structs-overflow/history/20261217T082242Z-67156785ccc0/index.html",
     "ref_name": "feat/vec-of-array-structs-overflow",
-    "run_count": 2
+    "run_count": 3
   },
   {
     "benchmark_variant": "basic",
