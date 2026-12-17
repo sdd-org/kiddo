@@ -2,6 +2,8 @@ name: Miri
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "20 3 * * 1"
   workflow_call:
     inputs:
       ref:
@@ -47,6 +49,25 @@ jobs:
 
       - name: Miri mirror selection
         run: cargo miri test --lib test_mirror_select_nth_unstable_by_miri
+
+      - name: Miri cyclic SIMD prepared lanes
+        run: |
+          cargo miri test --lib f64_block3_honours_every_k4_start_phase
+          cargo miri test --lib f32_block4_honours_every_k3_start_phase
+
+      - name: Miri Donnelly core traversal
+        run: cargo miri test --lib stem_strategies::donnelly::core::tests::donnelly_core_
+
+      - name: Miri axis and stem strategy helpers
+        run: |
+          cargo miri test --lib traits::axis::tests::
+          cargo miri test --lib default_backtracking_traverse_step
+
+      - name: Miri serial integration coverage
+        run: >-
+          cargo miri test --test construction_errors
+          --test fixed_float_distance_queries --test custom_query_metric
+          --test custom_metric_block_fallback --test string_data_test
 
       - name: Miri tree-to-tree nearest one
         run: cargo miri test --test tree_radius_join dual_tree_nearest_one_matches_brute_force
