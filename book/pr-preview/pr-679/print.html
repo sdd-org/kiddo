@@ -1,0 +1,1927 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Kiddo v7.0.0 preview PR</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Use and tune Kiddo, a high-performance k-d tree library for Rust, with guides, examples, and internals.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-344b520f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-701e04d3.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Kiddo v7.0.0 preview PR</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/sdd-org/kiddo" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: introduce Kiddo, who this book is for, and what belongs here rather than in docs.rs, the README, or the migration guide.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="user-guide"><a class="header" href="#user-guide">User guide</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>The user guide covers installing Kiddo, choosing a tree and metric, and using the query builder.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="installation-and-features"><a class="header" href="#installation-and-features">Installation and features</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: cover adding Kiddo to <code>Cargo.toml</code>, the default feature set, optional features, and the MSRV.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="your-first-tree-and-query"><a class="header" href="#your-first-tree-and-query">Your first tree and query</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: walk through building an <code>ImmutableKdTree</code> or <code>MutableKdTree</code>, adding points, and running a first nearest-neighbour query.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="choosing-a-tree"><a class="header" href="#choosing-a-tree">Choosing a tree</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: compare <code>ImmutableKdTree</code> and <code>MutableKdTree</code>, explain when to rebuild instead of mutating, and cover the fixed-capacity bucket limit.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="choosing-a-metric"><a class="header" href="#choosing-a-metric">Choosing a metric</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: help users choose between squared Euclidean, Manhattan, Minkowski, Chebyshev, and custom metrics for their workload.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="coordinates-and-payloads"><a class="header" href="#coordinates-and-payloads">Coordinates and payloads</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain supported coordinate types, item types, dimensions, and how payloads are stored and retrieved.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="the-query-builder"><a class="header" href="#the-query-builder">The query builder</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: introduce <code>query</code> and <code>query_batch</code>, the query families, option ordering, and terminal methods such as <code>execute</code>, <code>iter</code>, and <code>visit</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="boundaries-projection-and-periodic-conditions"><a class="header" href="#boundaries-projection-and-periodic-conditions">Boundaries, projection, and periodic conditions</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain inclusive versus exclusive radius boundaries, result projection, periodic boundary conditions, and when each option applies.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="batch-queries"><a class="header" href="#batch-queries">Batch queries</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: show how <code>query_batch</code> works, what it does and does not guarantee about execution order and threading, and when to use <code>for_each</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="result-capacity-collections-and-scratch"><a class="header" href="#result-capacity-collections-and-scratch">Result capacity, collections, and scratch</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: cover result-capacity hints, result collection strategies, and reusable query scratch storage for repeated queries.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="serialization-and-zero-copy"><a class="header" href="#serialization-and-zero-copy">Serialization and zero-copy</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain <code>serde</code>, <code>rkyv_08</code>, archived trees, alignment, and zero-copy loading with memory-mapped files.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="custom-metrics-and-querymetric"><a class="header" href="#custom-metrics-and-querymetric">Custom metrics and QueryMetric</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: document the <code>DistanceMetricScalar</code> and <code>QueryMetric</code> contracts, widened output types, and how to test a custom metric.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="construction-errors-and-edge-cases"><a class="header" href="#construction-errors-and-edge-cases">Construction errors and edge cases</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: catalogue <code>ConstructionError</code> variants, unsplittable buckets, empty and tiny trees, duplicates, and other degenerate inputs.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="migration"><a class="header" href="#migration">Migration</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>The migration section covers moving from v5 and the older release history.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="migrating-from-v5"><a class="header" href="#migrating-from-v5">Migrating from v5</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: decide whether this page summarises the canonical <code>docs/MIGRATION.md</code> or links to it. Do not duplicate the full v5-to-v6 guide here.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="version-history"><a class="header" href="#version-history">Version history</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: collect high-level release history and link to <code>CHANGELOG.md</code> and the canonical <code>docs/MIGRATION.md</code> rather than repeating detailed notes.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="examples"><a class="header" href="#examples">Examples</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>Examples of using Kiddo with geospatial data, serialization, point clouds, and embedded targets.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="cities-and-geospatial-data"><a class="header" href="#cities-and-geospatial-data">Cities and geospatial data</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: describe the geospatial examples, the sample data, and how to run them locally.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="serde-serialization"><a class="header" href="#serde-serialization">Serde serialization</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: walk through the Serde example, the feature flags involved, and when Serde is a better fit than <code>rkyv_08</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="rkyv-and-zero-copy"><a class="header" href="#rkyv-and-zero-copy">Rkyv and zero-copy</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: walk through the <code>rkyv_08</code> examples, including serialisation, deserialisation, alignment, and memory-mapped loading.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="point-clouds-csv-and-las"><a class="header" href="#point-clouds-csv-and-las">Point clouds: CSV and LAS</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: describe the point-cloud examples, input formats, data preparation, and how to adapt them to other datasets.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="embedded-and-wasm"><a class="header" href="#embedded-and-wasm">Embedded and WASM</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain the embedded and WebAssembly examples, relevant feature flags, and platform-specific constraints.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="performance"><a class="header" href="#performance">Performance</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>This section covers benchmarking Kiddo and interpreting the results.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="benchmarking-overview"><a class="header" href="#benchmarking-overview">Benchmarking overview</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: summarise the benchmarking approach, what is measured, and how to compare Kiddo with other implementations.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="reproducible-local-benchmarking"><a class="header" href="#reproducible-local-benchmarking">Reproducible local benchmarking</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain how to run benchmarks locally without polluting the repository, and how to set up a stable benchmarking environment.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ci-benchmark-options"><a class="header" href="#ci-benchmark-options">CI benchmark options</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: document the benchmark-related CI workflows, CodSpeed integration, and the available benchmark runner options.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="interpreting-the-results"><a class="header" href="#interpreting-the-results">Interpreting the results</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain how to read benchmark output, account for variance, and avoid drawing unsupported performance conclusions.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="internals"><a class="header" href="#internals">Internals</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>This section explains how the tree is built and how queries traverse it.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="architecture"><a class="header" href="#architecture">Architecture</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: give a high-level tour of the generic <code>KdTree</code>, its type parameters, and the stem/leaf split.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="stem-strategies"><a class="header" href="#stem-strategies">Stem strategies</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain Eytzinger and other stem layouts, their ordering guarantees, and cache behaviour.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="leaf-strategies"><a class="header" href="#leaf-strategies">Leaf strategies</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain flat vectors, arrays of buckets, arenas, and how leaf layout affects construction and query performance.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="construction-and-capacity"><a class="header" href="#construction-and-capacity">Construction and capacity</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: describe bulk construction, mutable insertion, bucket splitting, hard versus soft capacity, and the unsplittable-bucket failure.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="query-stack-and-backtracking"><a class="header" href="#query-stack-and-backtracking">Query stack and backtracking</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain the query stack, backtracking, pruning bounds, and how the traversal stays correct across tree layouts.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="simd-backends"><a class="header" href="#simd-backends">SIMD backends</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: describe the optional SIMD paths, their architecture and feature gates, and the safety and performance trade-offs.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="correctness-and-invariants"><a class="header" href="#correctness-and-invariants">Correctness and invariants</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: document tree invariants, pruning assumptions, and the differential and property tests that protect them.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="contributing"><a class="header" href="#contributing">Contributing</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>This section covers setup, testing, fuzzing, benchmarking, and releasing Kiddo.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="repository-map"><a class="header" href="#repository-map">Repository map</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: orient contributors to the crate layout, main modules, tests, benches, examples, scripts, and CI workflows.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="development-setup"><a class="header" href="#development-setup">Development setup</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain required toolchains, optional tools, local build commands, and the pre-commit checks.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="testing-and-qa"><a class="header" href="#testing-and-qa">Testing and QA</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: describe the test suites, feature-matrix checks, MSRV and wasm jobs, and how to run the relevant checks locally.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="fuzzing"><a class="header" href="#fuzzing">Fuzzing</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain the fuzz targets, how to run them, how to replay failures, and when to add a regression test.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="benchmarking-for-contributors"><a class="header" href="#benchmarking-for-contributors">Benchmarking for contributors</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain how to add or update benchmarks, what belongs in CI, and how to avoid noisy or unreproducible results.</p>
+<h2 id="automated-leaf-strategy-reports"><a class="header" href="#automated-leaf-strategy-reports">Automated leaf strategy reports</a></h2>
+<p>Comment <code>/benchmark leaf</code> on a pull request to benchmark its head commit. The
+report updates the existing benchmark comment, or creates one for the first run.
+The comment links to the full report and the exported Criterion JSON results.</p>
+<p>Each leaf strategy report includes an overview comparing all strategies measured
+on that commit, with mean query times and confidence intervals. This overview
+contains no historical baseline series and is featured in the PR comment. Each
+scalar type and dataset gets its own overview.</p>
+<p>Individual strategy charts retain historical baseline comparisons where matching
+results exist. Strategies without a historical counterpart get a current-run
+chart, so adding a strategy does not silently omit its chart. Reports also work
+when there is no historical leaf strategy baseline at all.</p>
+<p>The comment dispatcher runs the workflow from the PR’s base branch. The benchmark
+job checks out the PR commit, while the publishing job uses the base branch’s
+reporting scripts. Changes to chart generation must therefore land on the base
+branch before comment-triggered runs can use them. Existing JSON exports can be
+rendered again without repeating the benchmarks.</p>
+<p>Run the reporting regression tests with Python and Matplotlib installed:</p>
+<pre><code class="language-bash">python3 -m unittest discover -s scripts -p 'test_chart_benchmark_results.py' -v
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="release-process"><a class="header" href="#release-process">Release process</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: document the release checklist, version bumping, changelog generation, tagging, and publishing steps.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="msrv-policy"><a class="header" href="#msrv-policy">MSRV policy</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain the minimum supported Rust version, the support window, and how MSRV-affecting changes are handled.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="security"><a class="header" href="#security">Security</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: summarise the security policy and how to report a vulnerability responsibly.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="code-of-conduct"><a class="header" href="#code-of-conduct">Code of conduct</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: link to the repository code of conduct and explain expected contributor behaviour.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="contributors"><a class="header" href="#contributors">Contributors</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: credit contributors and link to <code>CONTRIBUTORS.md</code> and <code>CITATION.cff</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="reference"><a class="header" href="#reference">Reference</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This section is under construction.</p>
+</blockquote>
+<p>This section collects API links, the feature matrix, the glossary, and the FAQ.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="api-reference"><a class="header" href="#api-reference">API reference</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: point readers to docs.rs for generated API documentation and explain what this book deliberately does not duplicate.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="feature-matrix"><a class="header" href="#feature-matrix">Feature matrix</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: list the crate features, defaults, platform constraints, and which examples or tests require each feature.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<p>The canonical source is <a href="https://github.com/sdd-org/kiddo/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+<h1 id="kiddo-changelog"><a class="header" href="#kiddo-changelog">Kiddo Changelog</a></h1>
+<h2 id="700---2026-12-17"><a class="header" href="#700---2026-12-17">[7.0.0] - 2026-12-17</a></h2>
+<h3 id="-features"><a class="header" href="#-features">✨ Features</a></h3>
+<ul>
+<li>
+<p>Add checked_nearest_one for empty trees (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Add VecOfArrays load factor (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-bug-fixes"><a class="header" href="#-bug-fixes">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Publish from merged release commits (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Resolve book preview PR from workflow run (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Get_leaf_idx now safe, added get_leaf_idx_unchecked (<a href="https://github.com/sdd">@sdd</a>, Fixes:#663)</p>
+</li>
+<li>
+<p>Harden book publishing and allow trusted fork previews (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Run Miri without committed lockfile (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Link kiddo explicitly for book tests (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Chart new leaf strategies and same-run comparisons (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-testing"><a class="header" href="#-testing">🧪 Testing</a></h3>
+<ul>
+<li>
+<p>Add brute-force oracle for nearest and radius queries (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Cover checked nearest-one in the oracle (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Order query helper parameters consistently (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Add Miri-sized mirror selection coverage (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Exercise Miri block partitioning path (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-ci"><a class="header" href="#-ci">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Publish book pages and previews (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Add label-triggered Miri checks (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Broaden Miri coverage (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Run Miri after v6 fuzz (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Skip Rayon-backed Miri validation (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-chore"><a class="header" href="#-chore">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Register brute-force oracle conformance target (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Bump taiki-e/install-action from 2.90.16 to 2.90.17 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Scaffold the mdBook guide (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Add navigable sections and changelog (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Update book description (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Add writing and review guidelines (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Track mdbook workflow version (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Disable unrelated automation (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h2 id="640---2026-12-10"><a class="header" href="#640---2026-12-10">[6.4.0] - 2026-12-10</a></h2>
+<h3 id="-features-1"><a class="header" href="#-features-1">✨ Features</a></h3>
+<ul>
+<li>Add leaf-strategy tree type aliases (<a href="https://github.com/cbueth">@cbueth</a>)</li>
+</ul>
+<h3 id="-bug-fixes-1"><a class="header" href="#-bug-fixes-1">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Port pointcloud LAS example (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Use wrapping_add for prefetch addresses in EytzingerFlexPf (<a href="https://github.com/viftode4">@viftode4</a>, Fixes:634</p>
+</li>
+</ul>
+<p>Made by SLIME)</p>
+<ul>
+<li>
+<p>Apply v5 Dependabot ignores on master (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Exclude LAS 0.9.6 and newer on v5 (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-1"><a class="header" href="#-chore-1">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Bump taiki-e/install-action from 2.90.5 to 2.90.8 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Update rstest requirement (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump taiki-e/install-action from 2.90.8 to 2.90.12 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Add v5 to v6 migration guide (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Address migration guide review feedback (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Format migration guide (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Remove unused runtime dependencies (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump taiki-e/install-action from 2.90.12 to 2.90.16 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+</ul>
+<h2 id="632---2026-11-25"><a class="header" href="#632---2026-11-25">[6.3.2] - 2026-11-25</a></h2>
+<h3 id="-bug-fixes-2"><a class="header" href="#-bug-fixes-2">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Keep mutable split coordinates on one side (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Nest commitlint type-enum under rules (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Use std::hint::black_box (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Drop cargo sort workspace flag (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Keep equal hard bucket coordinates on one side (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-performance"><a class="header" href="#-performance">⚡️ Performance</a></h3>
+<ul>
+<li>Avoid a full tie pass in pivot selection (<a href="https://github.com/cbueth">@cbueth</a>)</li>
+</ul>
+<h3 id="-refactor"><a class="header" href="#-refactor">♻️ Refactor</a></h3>
+<ul>
+<li>Return split outcome directly (<a href="https://github.com/cbueth">@cbueth</a>)</li>
+</ul>
+<h3 id="-ci-1"><a class="header" href="#-ci-1">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Skip commitlint for Dependabot pull requests (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Auto-merge Dependabot updates after checks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Preserve warning policy with toolchain v2 (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-2"><a class="header" href="#-chore-2">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Bump taiki-e/install-action from 2.87.3 to 2.90.5 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Depedabot ignore generator &gt;= 0.8.12 (MSRV) (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Dependabot ignores (msrv) (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Dependabot msrv pins (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Bump the cargo-dependencies group with 3 updates (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Add <code>bench</code> to list of permitted commit message types (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Clarify mutable split comments (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Explain fixed capacity split limit (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Bump actions/dependency-review-action from 5.0.0 to 5.0.1 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Use canonical repository URLs (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Validate CITATION.cff in pre-commit (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Bump actions-rust-lang/setup-rust-toolchain from 1 to 2 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Simplify pivot tracing (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Explain pivot tie handling (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="bench"><a class="header" href="#bench">bench</a></h3>
+<ul>
+<li>Add hard bucket bulk construction benchmark (<a href="https://github.com/cbueth">@cbueth</a>)</li>
+</ul>
+<h2 id="631---2026-11-18"><a class="header" href="#631---2026-11-18">[6.3.1] - 2026-11-18</a></h2>
+<h3 id="-bug-fixes-3"><a class="header" href="#-bug-fixes-3">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Preserve Rust 1.89 compatibility for generator (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Satisfy Rust 1.100 Clippy (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Replan overflowing hard-bucket subtrees (<a href="https://github.com/sdd">@sdd</a>, Fixes:#571)</p>
+</li>
+<li>
+<p>Restore deferred far-child offsets during scalar backtracking (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-refactor-1"><a class="header" href="#-refactor-1">♻️ Refactor</a></h3>
+<ul>
+<li>Expose query stack length (<a href="https://github.com/cbueth">@cbueth</a>)</li>
+</ul>
+<h3 id="-testing-1"><a class="header" href="#-testing-1">🧪 Testing</a></h3>
+<ul>
+<li>
+<p>Generalize metric pruning differential checks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Cover scalar far-child offset restoration (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Cover stack length and offset-restore branches (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Cover unsplittable bucket message (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Accept documented unsplittable hard buckets (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-ci-2"><a class="header" href="#-ci-2">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Report post-merge failures as regression PRs (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Include library unit tests (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-3"><a class="header" href="#-chore-3">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Add citation.cff and github actions updater for it (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Acknowledge community contributors (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add carlson to citation.cff and fix formattng of my entry (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Explain fuzz testing and replay (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Clarify unsplittable bucket errors (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h2 id="630---2026-09-06"><a class="header" href="#630---2026-09-06">[6.3.0] - 2026-09-06</a></h2>
+<h3 id="-features-2"><a class="header" href="#-features-2">✨ Features</a></h3>
+<ul>
+<li>
+<p>Add immutable tree-to-tree queries (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add item-sorted leaves with embedded min-item summaries (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-bug-fixes-4"><a class="header" href="#-bug-fixes-4">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Gate ITEM_LEAF_MODE_UNSORTED import to AVX512 targets (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h3 id="-chore-4"><a class="header" href="#-chore-4">🧹 Chore</a></h3>
+<ul>
+<li>Bump taiki-e/install-action from 2.87.1 to 2.87.3 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</li>
+</ul>
+<h2 id="620---2026-09-03"><a class="header" href="#620---2026-09-03">[6.2.0] - 2026-09-03</a></h2>
+<h3 id="-features-3"><a class="header" href="#-features-3">✨ Features</a></h3>
+<ul>
+<li>Add a webassembly simd128 leaf-kernel backend (<a href="https://github.com/franciscouzo">@franciscouzo</a>)</li>
+</ul>
+<h3 id="-bug-fixes-5"><a class="header" href="#-bug-fixes-5">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Support builds on other host architectures (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Repair pre-existing adversarial fuzz failures and fuzz-case-repro build (<a href="https://github.com/sdd">@sdd</a>, Note:examples/embedded-rkyv_08-deserialize requires a generated
+examples/data/geonames-embedded.rkyv data artifact and is unrelated
+to these fixes., Verified:cargo test –all-features –lib –tests (487 unit + 19
+integration tests, 0 failures), fuzz-case-repro builds clean.)</p>
+</li>
+</ul>
+<h3 id="-testing-2"><a class="header" href="#-testing-2">🧪 Testing</a></h3>
+<ul>
+<li>Implement DistanceMetricWasmSimd for the custom-metric fixtures (<a href="https://github.com/franciscouzo">@franciscouzo</a>)</li>
+</ul>
+<h3 id="-ci-3"><a class="header" href="#-ci-3">🤖 CI</a></h3>
+<ul>
+<li>Exercise the wasm simd128 leaf kernels (<a href="https://github.com/franciscouzo">@franciscouzo</a>)</li>
+</ul>
+<h3 id="-chore-5"><a class="header" href="#-chore-5">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Document CodeQL rust/access-invalid-pointer false positives in mirror_partition_in_blocks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Create security.md (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump taiki-e/install-action from 2.85.5 to 2.87.1 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+</ul>
+<h2 id="610---2026-08-23"><a class="header" href="#610---2026-08-23">[6.1.0] - 2026-08-23</a></h2>
+<h3 id="-features-4"><a class="header" href="#-features-4">✨ Features</a></h3>
+<ul>
+<li>Implement custom debug for kdtree (<a href="https://github.com/sdd">@sdd</a>, Fixes:#531)</li>
+</ul>
+<h3 id="-bug-fixes-6"><a class="header" href="#-bug-fixes-6">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Restore stable and MSRV CI compatibility (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h3 id="-chore-6"><a class="header" href="#-chore-6">🧹 Chore</a></h3>
+<ul>
+<li>Update las requirement in the cargo-dependencies group (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</li>
+</ul>
+<h2 id="602---2026-08-13"><a class="header" href="#602---2026-08-13">[6.0.2] - 2026-08-13</a></h2>
+<h3 id="-bug-fixes-7"><a class="header" href="#-bug-fixes-7">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Correct optional dependency feature gates (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Preserve fixed-to-float distance queries (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h2 id="601---2026-08-10"><a class="header" href="#601---2026-08-10">[6.0.1] - 2026-08-10</a></h2>
+<h3 id="-bug-fixes-8"><a class="header" href="#-bug-fixes-8">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Ensure kibrary compiles for wasm32-unknown-unknown target (<a href="https://github.com/sdd">@sdd</a>, Fixes:#515)</p>
+</li>
+<li>
+<p>Dispatch the /fuzz command the way /benchmark does (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Grant the aggregate gate the permissions its called workflows need (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Chebyshev over-pruning found by fuzz testing (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Simd block-4 construction panic found by fuzzer (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fuzzer-found SIMD backtracking optimisatition correctness issue (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fuzz-uncovered construction bug (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Prevent f32 over-prune found in fuzz test (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Block-at-once strats now immutable-only (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-ci-4"><a class="header" href="#-ci-4">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Aggregate required checks into a single PR Mergeable status (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Run the v6 fuzz suite on demand via a /fuzz comment (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-7"><a class="header" href="#-chore-7">🧹 Chore</a></h3>
+<ul>
+<li>Bump taiki-e/install-action from 2 to 2.85.5 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</li>
+</ul>
+<h2 id="600---2026-07-27"><a class="header" href="#600---2026-07-27">[6.0.0] - 2026-07-27</a></h2>
+<p>Almost a year in the making and counting, Kiddo v6 is effectively a full rewrite, addressing some
+long-standing issues.</p>
+<ul>
+<li>V6 represents a fundamental shift to a unified single <code>KdTree</code> struct, replacing the previous
+mutable/immutable and float/fixed splits. The need for separate mutable / immutable trees has
+been removed by introducing the <code>LeafStrategy</code> trait, which the <code>KdTree</code> has as a generic parameter.
+LeafStrategies can be mutable or immutable.</li>
+<li><code>KdTree</code> is also now generic over the new <code>StemStrategy</code> trait too. The combination of these two
+orthogonal traits allow experimentation and selection of alternative stem layouts and traversal
+mechanisms, alongside configurable leaf strategies, for performance experimentation.</li>
+<li>The query API has been refactored from a handful of separate methods that were not particularly
+cohesive into a single unified fluent builder API. The builder approach is much more orthogonal,
+and protects against breaking changes when new options are introduced in the future. It permits
+constraints to be encoded in the type system for impossible option combinations, prevents the need
+for as many methods that differ only by some combination of features; allowing for configurable
+result type projection, query types, and query configurations with defaults that match the v5-era
+separate methods.</li>
+<li>Some of the other new features added include configurable boundary-inclusivity, periodic boundary
+conditions, the <code>within_unsorted_visit</code> result mode to avoid materialization of results, <code>TryFrom</code>
+for converting between different <code>KdTree</code> types, <code>new_from_source</code>, and <code>replace_item</code>.</li>
+<li>Distance metric coverage has also been expanded and tidied up, including the addition of Chebyshev
+and Minkowski metrics and support for queries whose result type is wider than the
+stored coordinate type, which is especially important for fixed-point trees.</li>
+<li>With regard to the Stem Strategy trait system, alongside the Eytzinger ordering from v5 and prior
+is still available but now supports configurable prefetch behaviour. I’ve introduced the new
+Donnelly stem ordering via a family of stem strategies, featuring configurable pre-fetch and block size,
+unrolled traversal, SIMD descent, and full SIMD pruning and backtracking variants. The SIMD variant
+contains custom AVX2, AVX512, and NEON kernels.</li>
+</ul>
+<h3 id="-bug-fixes-9"><a class="header" href="#-bug-fixes-9">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Preserve mutable leaf split associations (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h2 id="600-alpha4---2026-07-27"><a class="header" href="#600-alpha4---2026-07-27">[6.0.0-alpha.4] - 2026-07-27</a></h2>
+<h3 id="-features-5"><a class="header" href="#-features-5">✨ Features</a></h3>
+<ul>
+<li>
+<p>Add result capacity hint for radius queries (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add adaptive parallel tree construction (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Specialize within-radius result projection (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-bug-fixes-10"><a class="header" href="#-bug-fixes-10">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Handle padded stems in parallel construction (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h3 id="-refactor-2"><a class="header" href="#-refactor-2">♻️ Refactor</a></h3>
+<ul>
+<li>
+<p>Within_unsorted to a visitor (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Switch from propagating points as indexes to actual values (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-testing-3"><a class="header" href="#-testing-3">🧪 Testing</a></h3>
+<ul>
+<li>
+<p>Add result collection threshold profiler (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add v6 release parity benchmark suites (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add point projection benchmark (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-ci-5"><a class="header" href="#-ci-5">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Add stem strategy benchmark variant (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Rename basic benchmark variant (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Pass benchmark features explicitly (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Cap leaf benchmark tree size (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fix leaf benchmark export filter (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Cap benchmark trees at 2^25 (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fix benchmark v5-v6 chart matching (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add ISA-specific stem benchmark reporting (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add tree construction benchmarks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-8"><a class="header" href="#-chore-8">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Bump actions/download-artifact from 4 to 8 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump actions/upload-artifact from 4 to 7 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump actions/setup-python from 5 to 7 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Add external comparison and projection tooling (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Remove projection design markdown (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Remove throwaway projection benchmark (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h2 id="600-alpha3---2026-07-21"><a class="header" href="#600-alpha3---2026-07-21">[6.0.0-alpha.3] - 2026-07-21</a></h2>
+<h3 id="-features-6"><a class="header" href="#-features-6">✨ Features</a></h3>
+<ul>
+<li>Make local query scratch the default (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h3 id="-bug-fixes-11"><a class="header" href="#-bug-fixes-11">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Remove broken dot product dist metric and associated code (<a href="https://github.com/sdd">@sdd</a>)</li>
+</ul>
+<h3 id="-performance-1"><a class="header" href="#-performance-1">⚡️ Performance</a></h3>
+<ul>
+<li>
+<p>Alternate path to avoid wasted calcs on descent (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add IS_SIGNED assoc value to Axis (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Dist1 on Manhattan and Chebyshev use saturating_dist (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Improved offset update for Chebyshev and Manhattah (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Use fused linear insertion for threshold vec results (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Tune sorted and unsorted threshold vec limits (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-ci-6"><a class="header" href="#-ci-6">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Harden pre-release string updater workflow against no changes (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Publish custom benchmark reports (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add bench chart justfile tasks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fix benchmark workflow bootstrap (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Derive benchmark key without just (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Pass benchmark args to just correctly (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Pass benchmark recipe arguments positionally (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Authenticate initial benchmark pages push (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Rank featured chart by relative change (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add distance metric ISA matrix (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fix distance metric ISA benchmark builds (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Simplify benchmark workflows (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Fix benchmark workflow shellcheck (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Suggest benchmarks for performance-sensitive PRs (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Use heuristic benchmark suggestions (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Allow benchmark suggestion comment updates (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add leaf strategy benchmark variant (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Allow org members to trigger benchmark runs (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Clarify benchmark run names (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Split nightly debug and release tests (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-9"><a class="header" href="#-chore-9">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Bump actions/setup-node from 6 to 7 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Update las requirement in the cargo-dependencies group (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+</ul>
+<h2 id="600-alpha2---2026-07-17"><a class="header" href="#600-alpha2---2026-07-17">[6.0.0-alpha.2] - 2026-07-17</a></h2>
+<h3 id="-features-7"><a class="header" href="#-features-7">✨ Features</a></h3>
+<ul>
+<li>
+<p>Configurable scratch location (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Introduce QueryMetric public trait (<a href="https://github.com/sdd">@sdd</a>, Fixes:<a href="https://github.com/sdd-org/kiddo/issues/390">Issue #390</a>)</p>
+</li>
+<li>
+<p>Ensure third-party leaf strategies can be used (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add example showing how to embed a kd-tree (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add ThresholdVecResultCollection for small-k <code>nearest_n</code> (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-bug-fixes-12"><a class="header" href="#-bug-fixes-12">🐛 Bug Fixes</a></h3>
+<ul>
+<li>
+<p>Add dafault impl of LeafStrategy::new_with_empty_leaf (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Cache <code>threshold_distance</code> in <code>ThresholdVecResultCollection</code> (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Apply <code>ThresholdVecResultCollection</code> to scratch-based <code>nearest_n</code> path (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Dispatch <code>into_sorted_vec()</code> through <code>into_vec()</code> in ThresholdVec (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Extend <code>ThresholdVec</code> optimisation to unsorted <code>nearest_n</code> path (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-performance-2"><a class="header" href="#-performance-2">⚡️ Performance</a></h3>
+<ul>
+<li>
+<p>Pre-allocate unsorted result Vec with capacity 64 (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Use <code>select_nth_unstable</code> extraction in <code>ThresholdVecResultCollection</code> (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+<li>
+<p>Hybrid sorted-vec result collection for small-k <code>nearest_n</code> (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-testing-4"><a class="header" href="#-testing-4">🧪 Testing</a></h3>
+<ul>
+<li>
+<p>Add regression test to ensure KdTree::default works (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add k=21 nearest_n_within case for BinaryHeap coverage, remove padding test (<a href="https://github.com/cbueth">@cbueth</a>)</p>
+</li>
+</ul>
+<h3 id="-ci-7"><a class="header" href="#-ci-7">🤖 CI</a></h3>
+<ul>
+<li>
+<p>Prepare embedded example artifacts in CI (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add bencher for master push and non-fork PRs (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Run codspeed in simulation mode only (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Install cmake for bencher runner (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Add eytzinger nearest_n bencher profiles (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Allow bencher runs for collaborators or manually permissioned forks (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Switch to standard collab model now that repo is in a personal org (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Ensure examples/data is .gitignored (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Ensure git-cliff emits well-formatted md (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Ensure git-cliff emits well-formatted md (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Ensure git-cliff emits well-formatted md (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Git-cliff nicer formatting (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Git-cliff fix formatting yet again (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h3 id="-chore-10"><a class="header" href="#-chore-10">🧹 Chore</a></h3>
+<ul>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Migrate config renovate.json (<a href="https://github.com/renovate[bot]">@renovate[bot]</a>)</p>
+</li>
+<li>
+<p>Move binaries to be examples or benches to avoid confusion in the crates.io page (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Bump actions/github-script from 8 to 9 (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Bump LoliGothick/clippy-check (<a href="https://github.com/dependabot[bot]">@dependabot[bot]</a>, Signed-off-by:dependabot[bot] <a href="mailto:support@github.com">support@github.com</a>)</p>
+</li>
+<li>
+<p>Update reqwest dep (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Update rust crate zip to v8 (<a href="https://github.com/renovate[bot]">@renovate[bot]</a>)</p>
+</li>
+<li>
+<p>Update git-cliff config (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Workflow to permit /intro comments on release-plz prs (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+<li>
+<p>Ensure release-plz and intro-comment format changelog (<a href="https://github.com/sdd">@sdd</a>)</p>
+</li>
+</ul>
+<h2 id="600-alpha1---2026-06-30"><a class="header" href="#600-alpha1---2026-06-30">[6.0.0-alpha.1] - 2026-06-30</a></h2>
+<p>Almost a year in the making and counting, Kiddo v6 is effectively a full rewrite, addressing some
+long-standing issues.</p>
+<ul>
+<li>V6 represents a fundamental shift to a unified single <code>KdTree</code> struct, replacing the previous
+mutable/immutable and float/fixed splits. The need for separate mutable / immutable trees has
+been removed by introducing the <code>LeafStrategy</code> trait, which the <code>KdTree</code> has as a generic parameter.
+LeafStrategies can be mutable or immutable.</li>
+<li><code>KdTree</code> is also now generic over the new <code>StemStrategy</code> trait too. The combination of these two
+orthogonal traits allow experimentation and selection of alternative stem layouts and traversal
+mechanisms, alongside configurable leaf strategies, for performance experimentation.</li>
+<li>The query API has been refactored from a handful of separate methods that were not particularly
+cohesive into a single unified fluent builder API. The builder approach is much more orthogonal,
+and protects against breaking changes when new options are introduced in the future. It permits
+constraints to be encoded in the type system for impossible option combinations, prevents the need
+for as many methods that differ only by some combination of features; allowing for configurable
+result type projection, query types, and query configurations with defaults that match the v5-era
+separate methods.</li>
+<li>Some of the other new features added include configurable boundary-inclusivity, periodic boundary
+conditions, the <code>within_unsorted_visit</code> result mode to avoid materialization of results, <code>TryFrom</code>
+for converting between different <code>KdTree</code> types, <code>new_from_source</code>, and <code>replace_item</code>.</li>
+<li>Distance metric coverage has also been expanded and tidied up, including the addition of Chebyshev
+and Minkowski metrics and support for queries whose result type is wider than the
+stored coordinate type, which is especially important for fixed-point trees.</li>
+<li>With regard to the Stem Strategy trait system, alongside the Eytzinger ordering from v5 and prior
+is still available but now supports configurable prefetch behaviour. I’ve introduced the new
+Donnelly stem ordering via a family of stem strategies, featuring configurable pre-fetch and block size,
+unrolled traversal, SIMD descent, and full SIMD pruning and backtracking variants. The SIMD variant
+contains custom AVX2, AVX512, and NEON kernels.</li>
+</ul>
+<h2 id="532---2026-06-02"><a class="header" href="#532---2026-06-02">[5.3.2] - 2026-06-02</a></h2>
+<h3 id="ci"><a class="header" href="#ci">Ci</a></h3>
+<ul>
+<li>Backport workflow and repo config updates</li>
+<li>Backport build and coverage workflow updates</li>
+</ul>
+<h3 id="-bug-fixes-13"><a class="header" href="#-bug-fixes-13">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Add msrv, use alernative to f64::fract</li>
+</ul>
+<h3 id="-styling"><a class="header" href="#-styling">💄 Styling</a></h3>
+<ul>
+<li>Formatting and clean up unneeded md file</li>
+</ul>
+<h2 id="unreleased"><a class="header" href="#unreleased">Unreleased</a></h2>
+<p>I’ve kept back these changes for now as, whilst extremely welcome, the change to the return type of <code>size()</code> would be breaking.
+I’m hoping to have v6 available soon, which will include both these changes as well as addressing quite a few other long-running feature requests.</p>
+<h3 id="-features-8"><a class="header" href="#-features-8">✨ Features</a></h3>
+<ul>
+<li>Improve the flexibility of T type, KdTree.size. Add generate nearest_one_point (https://github.com/sdd-org/kiddo/pull/214, @pjkundert)</li>
+<li>Fix broken test of custom struct as T. Add test for <code>()</code> as T (https://github.com/sdd-org/kiddo/pull/243 @pjkundert)</li>
+</ul>
+<h2 id="531---2026-04-15"><a class="header" href="#531---2026-04-15">[5.3.1] - 2026-04-15</a></h2>
+<h3 id="-bug-fixes-14"><a class="header" href="#-bug-fixes-14">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Add a compile-time assertion to prevent bucket size of less than 2 for <code>KdTree</code> to avoid UB when trying to split a bucket of size 1.
+Fixes https://github.com/sdd-org/kiddo/issues/295. (Note that even though bucket sizes of 2 are possible, I would generally not recommend
+using a value of B below 32 anyway, for best performance.)</li>
+</ul>
+<h2 id="530---2026-03-19"><a class="header" href="#530---2026-03-19">[5.3.0] - 2026-03-19</a></h2>
+<p>I’m extremely grateful to @cbueth for his fantastic set of contributions to this release. The new distance metrics are a great addition to the library,
+come with extensive tests, and he was even able to contribute a big fix and some welcome refactors along the way. Thanks very much, Carlson!</p>
+<h3 id="-features-9"><a class="header" href="#-features-9">✨ Features</a></h3>
+<ul>
+<li>Add Chebyshev (L_∞ norm) distance metric (https://github.com/sdd-org/kiddo/pull/290, @cbueth)</li>
+<li>Add Generalised Minkowski (L_p norm) distance metric (https://github.com/sdd-org/kiddo/pull/291, @cbueth)</li>
+<li>Add <code>*_exclusive</code> methods for querying with an exclusive (<code>&lt;</code>) rather than inclusive (<code>&lt;=</code>) boundary check (https://github.com/sdd-org/kiddo/pull/294, @cbueth)</li>
+</ul>
+<h3 id="-bug-fixes-15"><a class="header" href="#-bug-fixes-15">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Ensure that all existing query methods have boundary checks that are inclusive (<code>&lt;=</code>), in line with typical k-d tree expectations (@cbueth)
+If you were relying on these checks being exclusive, switch over to using the new <code>*_exclusive</code> variants of the query methods.</li>
+</ul>
+<h3 id="docs"><a class="header" href="#docs">Docs</a></h3>
+<ul>
+<li>Correct a mistake in the docs for <code>fixed::distance::Manhattan</code> (https://github.com/sdd-org/kiddo/pull/283, @Luca-spopo)</li>
+</ul>
+<h3 id="deps"><a class="header" href="#deps">Deps</a></h3>
+<ul>
+<li>update cmov dep from 0.4 to 0.5 (@sdd)</li>
+</ul>
+<h2 id="524---2026-01-01-happy-new-year-"><a class="header" href="#524---2026-01-01-happy-new-year-">[5.2.4] - 2026-01-01 (Happy New Year! 🎉)</a></h2>
+<h3 id="deps-1"><a class="header" href="#deps-1">Deps</a></h3>
+<ul>
+<li>update cmov dep from 0.3 to 0.4 after 0.3 got yanked (see https://github.com/RustCrypto/utils/issues/1304). Thanks @yuby and @jqnatividad</li>
+</ul>
+<h2 id="523---2025-12-08"><a class="header" href="#523---2025-12-08">[5.2.3] - 2025-12-08</a></h2>
+<h3 id="-bug-fixes-16"><a class="header" href="#-bug-fixes-16">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Correct slice access in remainder processing and remove unsafe (@MarkusZoppelt)</li>
+<li>Use <code>try_from()</code> with error for <code>leaf_items.len()</code> (@MarkusZoppelt)</li>
+</ul>
+<h3 id="-refactor-3"><a class="header" href="#-refactor-3">♻️ Refactor</a></h3>
+<ul>
+<li>within_unsorted_iter no longer uses a generator (@KvA2KLvAST)</li>
+<li>Remove needless SubAssign trait bound from Content trait</li>
+</ul>
+<h3 id="deps-2"><a class="header" href="#deps-2">Deps</a></h3>
+<ul>
+<li>Remove doc-comment dependency and use doc attribute that was added in Rust 1.54 instead (@jqnatividad)</li>
+<li>Use <code>doc</code> attribute instead of <code>doc_comment!</code> (@jqnatividad)</li>
+<li>Update actions/checkout action to v6</li>
+<li>Update codspeedhq/action action to v4</li>
+<li>Update ad-m/github-push-action action to v1</li>
+<li>Update rust crate rstest to 0.26</li>
+<li>Update rust crate codspeed-criterion-compat to v4</li>
+</ul>
+<h3 id="ci-1"><a class="header" href="#ci-1">Ci</a></h3>
+<ul>
+<li>Update CI workflow triggers to include PR and workflow_dispatch</li>
+<li>Permit coverage to run for PRs as well</li>
+<li>Fix release-plz and add commitlint</li>
+</ul>
+<h3 id="-styling-1"><a class="header" href="#-styling-1">💄 Styling</a></h3>
+<ul>
+<li>Remove unnecessary parentheses</li>
+<li>Fix formatting</li>
+<li>Fix some lint issues</li>
+</ul>
+<h3 id="-testing-5"><a class="header" href="#-testing-5">🧪 Testing</a></h3>
+<ul>
+<li>Add regression test for remainder slice access bug (@MarkusZoppelt)</li>
+</ul>
+<h2 id="522---2025-12-08"><a class="header" href="#522---2025-12-08">[5.2.2] - 2025-12-08</a></h2>
+<h3 id="-bug-fixes-17"><a class="header" href="#-bug-fixes-17">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Correct slice access in remainder processing and remove unsafe (@MarkusZoppelt)</li>
+<li>Use <code>try_from()</code> with error for <code>leaf_items.len()</code> (@MarkusZoppelt)</li>
+</ul>
+<h3 id="-refactor-4"><a class="header" href="#-refactor-4">♻️ Refactor</a></h3>
+<ul>
+<li>within_unsorted_iter no longer uses a generator (@KvA2KLvAST)</li>
+<li>Remove needless SubAssign trait bound from Content trait</li>
+</ul>
+<h3 id="deps-3"><a class="header" href="#deps-3">Deps</a></h3>
+<ul>
+<li>Remove doc-comment dependency and use doc attribute that was added in Rust 1.54 instead (@jqnatividad)</li>
+<li>Use <code>doc</code> attribute instead of <code>doc_comment!</code> (@jqnatividad)</li>
+<li>Update actions/checkout action to v6</li>
+<li>Update codspeedhq/action action to v4</li>
+<li>Update ad-m/github-push-action action to v1</li>
+<li>Update rust crate rstest to 0.26</li>
+<li>Update rust crate codspeed-criterion-compat to v4</li>
+</ul>
+<h3 id="ci-2"><a class="header" href="#ci-2">Ci</a></h3>
+<ul>
+<li>Update CI workflow triggers to include PR and workflow_dispatch</li>
+<li>Permit coverage to run for PRs as well</li>
+<li>Fix release-plz and add commitlint</li>
+</ul>
+<h3 id="-styling-2"><a class="header" href="#-styling-2">💄 Styling</a></h3>
+<ul>
+<li>Remove unnecessary parentheses</li>
+<li>Fix formatting</li>
+<li>Fix some lint issues</li>
+</ul>
+<h3 id="-testing-6"><a class="header" href="#-testing-6">🧪 Testing</a></h3>
+<ul>
+<li>Add regression test for remainder slice access bug, Signed-off-by:Markus Zoppelt <a href="mailto:markus.zoppelt@helsing.ai">markus.zoppelt@helsing.ai</a></li>
+</ul>
+<h2 id="521---2025-06-29"><a class="header" href="#521---2025-06-29">[5.2.1] - 2025-06-29</a></h2>
+<h3 id="-documentation"><a class="header" href="#-documentation">📝 Documentation</a></h3>
+<ul>
+<li>Update some stale documentation. Remove the global_allocate feature which is no longer used for anything</li>
+</ul>
+<h2 id="520---2025-06-29"><a class="header" href="#520---2025-06-29">[5.2.0] - 2025-06-29</a></h2>
+<p>It’s been a while since the last release as my focus has been elsewhere, but I’m back in the k-d tree groove now
+and looking to bring some new features and performance updates over the next few weeks.</p>
+<p>The major addition in this release is support for version 0.8 of Rkyv. Rkyv 0.8 is almost a complete rewrite compared to 0.7,
+and so this required quite a lot of changes.</p>
+<p>Right now, the pre-existing <code>rkyv</code> crate feature still provides support for
+Rkyv 0.7 as before, and so the introduction of Rkyv 0.8 is non-breaking. To use Rkyv 0.8, enable the crate feature that is
+unsurprisingly named <code>rkyv_08</code>. There are some caveats to Rkyv 0.8 support:</p>
+<ul>
+<li>The rkyv 0.8.x Archived structs are prefixed with <code>ArchivedR8</code> rather than <code>Archived</code> to avoid clashing with the pre-existing
+rkyv 0.7 types.</li>
+<li>You’re unlikely to be able to successfully deserialize a tree serialized with Rkyv 0.7 into an Rkyv 0.8 object, and vice-versa.</li>
+<li>Anyone using <code>rkyv</code> and <code>f16</code> / <code>half</code> at the same time may encounter issues updating to Rkyv 0.8. This is because the <code>half</code>
+crate only supports Rkyv 0.7 at version 2.4.1 and below, and only supports Rkyv 0.8 at versions
+2.5.0+.</li>
+<li>Supporting both Rkyv 0.7 and 0.8 in the Kiddo crate at the same time is a massive pain and will add significant maintenance burden
+going forward. As such, <strong>this 5.x.x branch will be the only one that supports both Rkyv 0.7 and Rkyv 0.8. An upcoming version 6
+of Kiddo will remove support for Rkyv 0.7 entirely and only support Rkyv 0.8.</strong> At this point the annoying non-standard <code>ArchivedR8</code>
+prefix for the rkyv 0.8 types will be dropped in favour of the default naming scheme.</li>
+<li></li>
+</ul>
+<h3 id="-features-10"><a class="header" href="#-features-10">✨ Features</a></h3>
+<ul>
+<li>Add support for Rkyv v0.8</li>
+<li>Gate <code>fixed</code> support behind a crate feature to reduce compile times</li>
+<li>Preallocate binary heap capacity</li>
+</ul>
+<h3 id="-testing-7"><a class="header" href="#-testing-7">🧪 Testing</a></h3>
+<ul>
+<li>Fixup rkyv doctests</li>
+</ul>
+<h3 id="ci-3"><a class="header" href="#ci-3">Ci</a></h3>
+<ul>
+<li>Update github actions to exercise <code>rkyv_08</code> feature</li>
+<li>Update renovate bot config so that it ignores deps that are pined to old versions for legacy feature compatibility</li>
+</ul>
+<h3 id="chore"><a class="header" href="#chore">Chore</a></h3>
+<ul>
+<li>address spacing causing clippy lint failure</li>
+<li>Update rust crate rstest to 0.25</li>
+<li>Convert doctest file load <code>unwrap</code>s to <code>expect</code>s to help track down when files are missing</li>
+<li>Clean up unused deps and move some deps to dev-deps that did not need to be full deps</li>
+<li>Update to latest versions of rand crates</li>
+<li>Update to latest version of criterion</li>
+<li>Update bincode dev dep to v2 for serde example</li>
+<li>Update <code>itertools</code> dependency to 0.14</li>
+<li>Update formatting to comply with updated clippy rules of recent versions of Rust</li>
+<li>Update rust crate ordered-float to v5</li>
+</ul>
+<p>All the best! Scott (@sdd)</p>
+<h2 id="510---2025-06-20-yanked"><a class="header" href="#510---2025-06-20-yanked">[5.1.0] - 2025-06-20: <strong>YANKED</strong></a></h2>
+<p>5.1.0 was yanked. It only supported Rkyv 0.7 and 0.8 in a mutually exclusive way, but I found a way to support both simultaneously
+a few days after publishing 5.1.0. This came at the expense of being a breaking change to 5.1.0, and to respect semver I’d have needed
+to release a 6.0.0 version that would have been immediately superseded by 7.0.0 that removed rkyv 0.7. Since 5.1.0 had only been out
+for a couple of days, and since the mutual exclusivity meant that the rkyv 0.8 structs were not even mentioned in the 5.1.0
+docs on docs.rs, I chose to yank 5.1.0 instead.</p>
+<h2 id="503---2024-12-21"><a class="header" href="#503---2024-12-21">[5.0.3] - 2024-12-21</a></h2>
+<h3 id="deps-4"><a class="header" href="#deps-4">Deps</a></h3>
+<ul>
+<li>Update generator dependency to 0.8.4, Fixes:https://github.com/sdd-org/kiddo/issues/182</li>
+</ul>
+<h2 id="502---2024-12-15"><a class="header" href="#502---2024-12-15">[5.0.2] - 2024-12-15</a></h2>
+<h3 id="-bug-fixes-18"><a class="header" href="#-bug-fixes-18">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Disable broken get_best_from_dists_f64_avx2 until fixed</li>
+<li>only export WithinUnsortedIter on archs where the within_unsorted_iter mod is configured (https://github.com/sdd-org/kiddo/issues/190)</li>
+<li>fix: consistently use CACHELINE_ALIGN (https://github.com/sdd-org/kiddo/issues/190)</li>
+</ul>
+<h2 id="501---2024-12-08"><a class="header" href="#501---2024-12-08">[5.0.1] - 2024-12-08</a></h2>
+<h3 id="performance-1"><a class="header" href="#performance-1">Performance</a></h3>
+<ul>
+<li>fix a performance regression on the immutable tree.</li>
+</ul>
+<h3 id="documentation"><a class="header" href="#documentation">Documentation</a></h3>
+<ul>
+<li>ensure that the top-level documentation example shows v5 being imported.</li>
+</ul>
+<h2 id="500---2024-11-30"><a class="header" href="#500---2024-11-30">[5.0.0] - 2024-11-30</a></h2>
+<p>Version 5 bundles a complete re-write of <a href="reference/`immutable::float::kdtree::ImmutableKdTree`"><code>ImmutableKdTree</code></a> alongside some rationalization of feature names and a change of type of the <code>max_qty</code> parameter present in some query methods from <code>usize</code> to <code>NonZero&lt;usize&gt;</code>.</p>
+<h3 id="immutablekdtree-rewrite"><a class="header" href="#immutablekdtree-rewrite"><code>ImmutableKdTree</code> rewrite</a></h3>
+<p><strong>BREAKING CHANGE</strong>: For anyone that has been serializing <code>ImmutableKdTree</code> (using either <code>serde</code> or <code>rkyv</code>), version 5 constitutes a breaking change as serialized trees from prior versions will not be deserializable with v5 and vice-versa.</p>
+<p>Quite a few people (https://github.com/sdd-org/kiddo/issues/172, https://github.com/sdd-org/kiddo/issues/158, https://github.com/sdd-org/kiddo/issues/78) have previously unsuccessfully tried to use <code>ImmutableKdTree</code> with data containing many points that have the same value on one or more of their axes, for example point cloud data containing many points on a flat axis-aligned plane.
+The v5 rewrite of <code>ImmutableKdTree</code> experiences none of these kinds of problems and can be safely used no matter what your data looks like.
+Query performance is in many cases faster than the prior version, but sometimes slightly slower - your mileage may vary but differences in query performance is pretty small.
+Construction performance is considerably improved, with up to a 2x speedup, with the improvement becoming more pronounced as the tree size increases.
+Memory efficiency is slightly better also.</p>
+<p>Behind-the-scenes, the structure of the <code>ImmutableKdTree</code> has changed from using a Vec of fixed-size array-based buckets to using a single array-of-vecs to store all the points, with per-bucket offsets being stored for each leaf. To avoid dynamic allocation at query time, a fixed slice that chunks the bucket is used, permitting autovectorisation to work well and giving the opportunity for manual SIMD to be used on the fixed-length slice. Trailing values beyond the last full slice are processed individually.</p>
+<h3 id="modified-van-emde-boas-stem-ordering"><a class="header" href="#modified-van-emde-boas-stem-ordering">Modified van Emde Boas Stem Ordering</a></h3>
+<p>The experimental <code>modified_van_emde_boas</code> feature allows an alternative stem node ordering mode to be enabled.
+When enabled, the ordering of stem nodes changes from using Eytzinger ordering to a modified van Emde Boas (can I call this a Donnelly ordering? :-p) order.
+This is a novel implementation unique to Kiddo v5 that ensures that a cache line only needs to be retrieved at most once every three levels (on most CPUs when using f64), or every four levels (on most CPUs when using f32). This increases by an extra one level on CPU architectures with a 128-byte cache line width (this is quite rare at the moment but can be found on some Apple M3 and newer CPUs).
+Previous literature has indicated that a standard van Emde Boas layout provided no advantage, but thanks to an efficient branchless implementation of the stem ordering logic, and a refinement to leave the last slot on each cache line empty, rather than straddling levels across cache lines, cache efficiency is improved to the point where gains can sometimes be seen over the previously-best Eytzinger layout.
+Typically, performance varies from between 1% faster an 5% slower than Eytzinger, from what I’ve seen during testing, with the differences often being statistically insignificant.</p>
+<h3 id="immutablekdtree--rkyv"><a class="header" href="#immutablekdtree--rkyv"><code>ImmutableKdTree</code> + <code>rkyv</code></a></h3>
+<p>The v5 <code>ImmutableKdTree</code> uses an Aligned Vec internally for storing stem nodes. It is not possible to zero-copy deserialize
+into an Aligned Vec with <code>rkyv</code> as there is no guarantee that the stem vec in the underlying buffer respects the alignment.
+As such, unfortunately this means that <code>ImmutableKdTree</code> itself can’t be fully zero-copy serialized / deserialized, but there
+are some related types that are provided that allow zero-copy deserialization to be performed for all other parts of the tree
+except for the stems, which themselves get copied into an aligned array from the buffer.
+In practice this is still very fast as the stems are only a very small part of the overall tree.</p>
+<p>See <code>immutable-rkyv-serialize</code> and <code>immutable-rkyv-deserialize</code> in the examples for how to do this.</p>
+<h3 id="feature-name-changes"><a class="header" href="#feature-name-changes">Feature name changes</a></h3>
+<p><strong>BREAKING CHANGE</strong>: It was pointed out in https://github.com/sdd-org/kiddo/issues/159 that it was necessary to enable both <code>rkyv</code> and <code>serialize_rkyv</code> features to use Rkyv serialization. I took the opportunity of the major version bump to rationalize the feature names to make them easier to use.
+<code>serialize_rkyv</code> has been removed and now only <code>rkyv</code> feature is needed to enable Rkyv serialization.
+<code>serialize</code> has been renamed to <code>serde</code> in line with ecosystem conventions.
+<code>half</code> has been renamed to <code>f16</code> for clarity (but is not needed for <code>f16</code> support anyway and is only used to ensure that the <code>half</code> crate is only
+depended upon within the “half” examples and not as a core dependency)</p>
+<h3 id="max_qty-changed-to-nonzerousize"><a class="header" href="#max_qty-changed-to-nonzerousize"><code>max_qty</code> Changed to <code>NonZero&lt;usize&gt;</code></a></h3>
+<p><strong>BREAKING CHANGE</strong>: It was noted by <a href="https://github.com/sdd-org/kiddo/issues/168#issuecomment-2335183999">@ezrasingh</a> that specifying <code>max_qty</code> as <code>0</code> in version 4.2.1 alongside <code>sorted = false</code> resulted in a panic. Since requesting a <code>max_qty</code> of zero makes no sense, and to avoid adding a run-time check for users who have no possibility of specifying a <code>max_qty</code> of <code>0</code>, the type of <code>max_qty</code> has been changed to <code>NonZero&lt;usize&gt;</code> to make this a compile-time check instead.</p>
+<h2 id="421---2024-08-17"><a class="header" href="#421---2024-08-17">[4.2.1] - 2024-08-17</a></h2>
+<h3 id="chore-1"><a class="header" href="#chore-1">Chore</a></h3>
+<ul>
+<li>Refactor trait bounds to silence new clippy lints</li>
+<li>Silence new lint error</li>
+<li>Silence error regarding doc_cfg no longer working</li>
+<li>Update codspeedhq/action action to v3</li>
+<li>Update rust crate generator to 0.8.1</li>
+</ul>
+<h3 id="-bug-fixes-19"><a class="header" href="#-bug-fixes-19">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Nearest_n_within does not limit num of items when not sorted, Issue:https://github.com/sdd-org/kiddo/issues/168</li>
+<li>Update rust crate itertools to 0.13</li>
+</ul>
+<h2 id="420---2024-02-18"><a class="header" href="#420---2024-02-18">[4.2.0] - 2024-02-18</a></h2>
+<h3 id="-features-11"><a class="header" href="#-features-11">✨ Features</a></h3>
+<ul>
+<li>Add f16 support, example and docs to show usage with half crate</li>
+</ul>
+<h3 id="-bug-fixes-20"><a class="header" href="#-bug-fixes-20">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Prevent assertion failure when stem optimisation needs a large shift</li>
+</ul>
+<h2 id="411---2024-02-17"><a class="header" href="#411---2024-02-17">[4.1.1] - 2024-02-17</a></h2>
+<h3 id="-bug-fixes-21"><a class="header" href="#-bug-fixes-21">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Prevent overflow in capacity_with_bucket_size on non-64 bit architectures</li>
+</ul>
+<h2 id="410---2024-02-17"><a class="header" href="#410---2024-02-17">[4.1.0] - 2024-02-17</a></h2>
+<h3 id="chore-2"><a class="header" href="#chore-2">Chore</a></h3>
+<ul>
+<li>Remove unused import</li>
+<li>Update actions/cache action to v4</li>
+<li>Update codecov/codecov-action action to v4</li>
+<li>Update baptiste0928/cargo-install action to v3</li>
+</ul>
+<h3 id="ci-4"><a class="header" href="#ci-4">Ci</a></h3>
+<ul>
+<li>Fix issue with CI lint steps</li>
+</ul>
+<h3 id="deps-5"><a class="header" href="#deps-5">Deps</a></h3>
+<ul>
+<li>Relax strictness of some deps to reduce renovate noise</li>
+</ul>
+<h3 id="-refactor-5"><a class="header" href="#-refactor-5">♻️ Refactor</a></h3>
+<ul>
+<li>Remove need for gated import</li>
+</ul>
+<h3 id="-features-12"><a class="header" href="#-features-12">✨ Features</a></h3>
+<ul>
+<li>Make tracing an optional dependency gated by tracing feature flag</li>
+<li>Iterate over trees</li>
+<li>Make rand and rayon optional</li>
+</ul>
+<h3 id="-bug-fixes-22"><a class="header" href="#-bug-fixes-22">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Stdsimd removed from unstable, fix:fixup simd removal</li>
+<li>Add missing global_allocate feature definition and sort feature defs alphabetically</li>
+<li>Update benches to require test_utils feature. update clippy and test steps to include new test_utils feature</li>
+<li>Claytonwramsey bug, Fixes:<a href="https://github.com/sdd-org/kiddo/pull/138">#138</a></li>
+</ul>
+<h3 id="-testing-8"><a class="header" href="#-testing-8">🧪 Testing</a></h3>
+<ul>
+<li>Fix iter doctests and remove unused var</li>
+<li>Add hacky workaround to enable tests to run without having to specify –features=test_utils</li>
+</ul>
+<h2 id="400---2023-12-04"><a class="header" href="#400---2023-12-04">[4.0.0] - 2023-12-04</a></h2>
+<p>Despite the major version bump, this is unlikely to be a breaking change for any users. The <code>within_unsorted_iter</code> method of <code>ImmutableKdTree</code> is now only present on x86_64 and Aarch64 targets.
+Considering that v3.0.0 would not even compile on these targets when the <code>immutable</code> crate feature was activated,
+it seems vanishingly unlikely that this breaks anyone.
+Additionally, the <code>immutable</code> feature has been removed and the <code>global_allocate</code> feature added. If you were using <code>ImmutableKdTree</code> and your build
+breaks because the <code>immutable</code> feature does not exist - don’t worry, you don’t need it anymore.
+Simply remove any reference to it ant the <code>ImmutableKdTree</code> should be available without it.</p>
+<h3 id="-features-13"><a class="header" href="#-features-13">✨ Features</a></h3>
+<ul>
+<li><code>ImmutableKdTree</code> now works on stable</li>
+</ul>
+<h3 id="-bug-fixes-23"><a class="header" href="#-bug-fixes-23">🐛 Bug Fixes</a></h3>
+<ul>
+<li>Update rust crate itertools to 0.12</li>
+<li>Re-enable support for wasm targets</li>
+</ul>
+<h3 id="-documentation-1"><a class="header" href="#-documentation-1">📝 Documentation</a></h3>
+<ul>
+<li>Update feature docs in lib.rs</li>
+</ul>
+<h2 id="300---2023-11-05"><a class="header" href="#300---2023-11-05">[3.0.0] - 2023-11-05</a></h2>
+<p>I can’t believe how long it has taken me to get v3 into shape, but it’s finally here! :tada:</p>
+<p>The <a href="https://docs.rs/kiddo/3.0.0/kiddo/immutable/float/kdtree/struct.ImmutableKdTree.html">ImmutableKdTree</a> is finally ready! :tada: Designed for use cases where all the points that you need to add
+to the tree are known up-front, and no modifications need to be made after the tree is initially populated.
+<code>ImmutableKdTree</code> balances and optimises the tree at construction time, ensuring much more efficient
+memory usage (and a correspondingly smaller size on-disk for serialized trees). Since the interior
+nodes of the <code>ImmutableKdTree</code> also take up less space in memory, more of them can fit in the CPU cache, potentially
+improving performance in some cases.</p>
+<p>The <code>immutable</code> crate feature needs to be activated in order to use <code>ImmutableKdTree</code>.
+More info on <code>ImmutableKdTree</code> can be found below in the 3.0.0 beta and RC changelog entries.</p>
+<p>Version 3.x changes the distance metrics syntax, switching from function pointers to a trait-based
+approach that permitted some ergonomics and performance improvements. This is a breaking change though:
+whereas prior to v3, you may have had queries that look like this:</p>
+<pre><code class="language-rust ignore">use kiddo::distance::squared_euclidean;
+
+let result = kdtree.nearest_one(&amp;[0f64, 0f64], &amp;squared_euclidean);</code></pre>
+<p>Now in v3, you’ll need to switch to this syntax:</p>
+<pre><code class="language-rust ignore">use kiddo::SquaredEuclidean;
+
+let result = kdtree.nearest_one::&lt;SquaredEuclidean&gt;(&amp;[0f64, 0f64]);</code></pre>
+<h2 id="300-rc1---2023-10-17"><a class="header" href="#300-rc1---2023-10-17">[3.0.0-rc.1] - 2023-10-17</a></h2>
+<h3 id="features"><a class="header" href="#features">Features</a></h3>
+<ul>
+<li>the <code>ImmutableKdTree</code> is now only usable by enabling the <code>immutable</code> crate feature. This ensures that the crate as a whole retains compatible with stable rust, as <code>ImmutableKdTree</code> depends on some unstable features at present.</li>
+</ul>
+<h3 id="refactors"><a class="header" href="#refactors">Refactors</a></h3>
+<ul>
+<li>Leaf nodes for Immutable now store their points in columnar format. Searches across them have been re-written to autovectorise better. This has been tested on Compiler Explorer to demonstrate that AVX512 instructions are generated, ensuring vectorization is as wide as is possible. Handwritten SIMD intrinsics have been used (activated by enabling the <code>simd</code> crate feature) to manually vectorise code that the compiler could not autovectorise. <strong>NOTE</strong> <code>simd</code> is currently quite unstable and not as well tested as the rest of the library, so use it with caution until it stabilizes in the full <code>v3.0.0</code> release!</li>
+</ul>
+<h3 id="style--tests"><a class="header" href="#style--tests">Style / Tests</a></h3>
+<ul>
+<li>Increase reliability of <code>within()</code> test for <code>ImmutableKdTree</code>.</li>
+<li>Remove some commented-out code and some useless comments</li>
+</ul>
+<h2 id="212---2023-10-10"><a class="header" href="#212---2023-10-10">[2.1.2] - 2023-10-10</a></h2>
+<h3 id="fixes"><a class="header" href="#fixes">Fixes</a></h3>
+<ul>
+<li>fix incompatibility with the <code>num-traits</code> feature of the <code>fixed</code> crate</li>
+</ul>
+<h2 id="300-beta4---2023-08-28"><a class="header" href="#300-beta4---2023-08-28">[3.0.0-beta.4] - 2023-08-28</a></h2>
+<h3 id="style--tests-1"><a class="header" href="#style--tests-1">Style / Tests</a></h3>
+<ul>
+<li>Increase reliability of <code>within()</code> test for <code>ImmutableKdTree</code>.</li>
+<li>Remove some commented-out code and some useless comments in some tests</li>
+</ul>
+<h2 id="300-beta3---2023-08-28"><a class="header" href="#300-beta3---2023-08-28">[3.0.0-beta.3] - 2023-08-28</a></h2>
+<h3 id="features-1"><a class="header" href="#features-1">Features</a></h3>
+<ul>
+<li>Implement query methods on <code>ArchivedImmutableKdTree</code>, similarly to <code>ArchivedKdTree</code></li>
+</ul>
+<h2 id="300-beta2---2023-08-26"><a class="header" href="#300-beta2---2023-08-26">[3.0.0-beta.2] - 2023-08-26</a></h2>
+<p>Introducing the <a href="https://docs.rs/kiddo/3.0.0-beta.2/kiddo/immutable/float/kdtree/struct.ImmutableKdTree.html">ImmutableKdTree</a> for floating point! :tada:</p>
+<p><code>ImmutableKdTree</code> is intended for use when the smallest possible on-disk serialized size of a tree is of paramount importance, and / or the fastest possible query speed is required.</p>
+<p>Expect improvements in query time of 10-15%, and a reduction in the size of serialized trees by 33% or so on average.</p>
+<p>These capabilities come with a few trade-offs:</p>
+<ol>
+<li>This tree does not provide the capability to modify its contents after it has been constructed. The co-ordinates of the points to be stored must have all been generated in advance.</li>
+<li>Construction time can be quite a bit slower. Typically, this can be twice as long as the default <code>kiddo::float::kdtree::KdTree</code>.</li>
+<li>The more common that duplicate values are amongst your source points, the slower it will take to construct the tree. If you’re using <code>f64</code> data that is fairly random-ish, you will probably not encounter any issues. I’ve successfully created 250 million node <code>ImmutableTree</code> instances with random <code>f64</code> data with no issues, limited only by RAM during construction. Likewise for <code>f32</code> based trees, up to a few million nodes. As per the other Kiddo float-type trees, points being stored in the tree must be floats (<code>f64</code> or <code>f32</code> are supported currently).</li>
+</ol>
+<h2 id="300-beta1---2023-06-18"><a class="header" href="#300-beta1---2023-06-18">[3.0.0-beta.1] - 2023-06-18</a></h2>
+<h3 id="breaking-changes"><a class="header" href="#breaking-changes">Breaking Changes</a></h3>
+<ul>
+<li>feat!: queries return structs instead of tuples. Query methods have been updated so that they all return
+either a <code>NearestNeighbour</code>, <code>Vec&lt;NearestNeighbour&gt;</code>,
+or <code>Vec&lt;BestNeighbour&gt;</code>, for consistency.</li>
+<li>feat!: use a trait instead of a function pointer for distance metrics (See <a href="https://docs.rs/kiddo/3.0.0-beta.1/kiddo/float/distance/struct.SquaredEuclidean.html">SquaredEuclidean</a> and <a href="https://docs.rs/kiddo/3.0.0-beta.1/kiddo/float/distance/struct.Manhattan.html">Manhattan</a>)</li>
+<li>feat: add <a href="https://docs.rs/kiddo/3.0.0-beta.1/kiddo/float/kdtree/struct.KdTree.html#method.within_unsorted_iter">within_unsorted_iter</a> query</li>
+</ul>
+<h3 id="performance-1-1"><a class="header" href="#performance-1-1">Performance</a></h3>
+<ul>
+<li>perf: refactor <a href="https://docs.rs/kiddo/3.0.0-beta.1/kiddo/float/kdtree/struct.KdTree.html#method.within">within</a> to simply sort the result of <a href="https://docs.rs/kiddo/3.0.0-beta.1/kiddo/float/kdtree/struct.KdTree.html#method.within_unsorted">within_unsorted</a>.
+Previously, <code>within</code> was keeping its results in a <code>BinaryHeap</code> and calling
+its <code>into_sorted_vec</code> method to, well, return a sorted <code>Vec</code>.
+Whilst a <code>BinaryHeap</code> is great if you are frequently adding and removing
+items, if your use case is to gradually add all your items, and then sort
+them all at once, it’s quicker to just put things in a <code>Vec</code> and then
+sort the <code>Vec</code> at the end.
+Benchmarking shows that this change improves performance by anything from
+5 to 60% in practice.</li>
+</ul>
+<h2 id="211---2023-06-07"><a class="header" href="#211---2023-06-07">[2.1.1] - 2023-06-07</a></h2>
+<h3 id="refactor"><a class="header" href="#refactor">Refactor</a></h3>
+<ul>
+<li>update Axis trait to include some methods so that the <code>nearest_one</code> methods can be identical between <code>float</code> and <code>fixed</code>.</li>
+<li>float and fixed both use a common macro for best_n_within</li>
+<li>float and fixed both use a common macro for within_unsorted</li>
+<li>float and fixed both use a common macro for within</li>
+<li>float and fixed both use a common macro for nearest_n</li>
+</ul>
+<h3 id="ci-5"><a class="header" href="#ci-5">CI</a></h3>
+<ul>
+<li>Update pre-release.yml to remove Clippy check</li>
+<li>Add CI for format/clippy/test/coverage/release/publish</li>
+</ul>
+<h2 id="210"><a class="header" href="#210">[2.1.0]</a></h2>
+<ul>
+<li>feat: implement the main query methods plus <code>size</code> on <code>kiddo::float::kdtree::ArchivedKdTree</code> and improve the Rkyv example.</li>
+</ul>
+<p>The previous Rkyv example was not really using Rkyv in the most efficient way (Thanks to @cavemanloverboy for spotting my mistakes!). In order to properly use rkyv’s zero-copy deserialization, you need to use <code>rkyv::archived_root</code> to transmute a buffer into an <code>ArchivedKdTree</code>. For <code>ArchivedKdTree</code> to be useful, it actually needs some methods though!</p>
+<p>v2.1.0 refactors the query code so that the method bodies of the queries are templated by macros, allowing them to be implemented on <code>KdTree</code> and <code>ArchivedKdTree</code> without completely duplicating the code.</p>
+<p>The updated rkyv example shows the difference that zero-copy usage of rkyv makes vs deserializing, as well as also showing the gains that can be made using mmap compared to standard file access. Combining both together results in absolutely mind-blowing performance when measuring time-from-binary-start-to-first-query-result.</p>
+<p>See for yourself by downloading the sample datasets mentioned in the examples readme and running:</p>
+<pre><code class="language-sh">cargo run --example rkyv --features=serialize_rkyv --release
+</code></pre>
+<p>On my machine, using the old technique of normal file access and deserialization into <code>KdTree</code>, the example code takes 348 milliseconds to load and query. The memmapped code that just transmutes to an <code>ArchivedKdTree</code> and then queries it takes 182 <strong>micro</strong> seconds(!) - an improvement by a factor of 1900x!!</p>
+<p>I’ll follow up this release with equivalent methods for <code>Fixed</code>, and some more ergonomic methods for loading and saving.</p>
+<h2 id="202"><a class="header" href="#202">[2.0.2]</a></h2>
+<ul>
+<li>fix: properly split buckets.
+Previously, when a bucket had multiple items with the same value in the splitting dimension as the split plane, and these values straddled the pivot point, some items could end up in the wrong bucket after the split.</li>
+</ul>
+<h2 id="201"><a class="header" href="#201">[2.0.1]</a></h2>
+<ul>
+<li>refactor: removed the requirement to use unstable features so that Kiddo should now work on Rust stable.</li>
+</ul>
+<h2 id="200"><a class="header" href="#200">[2.0.0]</a></h2>
+<p>Version 2 is a complete rewrite and re-architecting of Kiddo. The same methods have been provided (except periodic boundary conditions, for now), but large performance improvements have been made across the board, and some improvements have been made to the ergonomics of the library also.
+Needless to say, this is a breaking change, but I hope you find the upgrade not too difficult as the improvements are significant.</p>
+<h3 id="major-changes"><a class="header" href="#major-changes">Major Changes</a></h3>
+<ul>
+<li>Complete internal re-architecture for massive performance improvements. See below for details.</li>
+<li><strong>Integer axes as well as float:</strong> There are now two high-level versions of the library: <code>float</code>, which (like the previous versions) uses float types for the positions of points, and <code>fixed</code>, which uses either integer or fixed point representation for the position of points.</li>
+<li><strong>integer-only contents</strong>: The contents of the tree is restricted to being integer values only now - usually usize or u32, but you could go down to u16 or even u8 if you want. This simplifies some aspects of the internals. It has always been much more performant to store content objects in a separate Vec or array, and only store an index into this array in Kiddo itself; this change now makes that the only way.</li>
+<li><strong>Generic bucket size:</strong> The bucket size is now a generic parameter. This allows us to use <code>Array</code>s for the bucket contents rather than <code>Vec</code>s, preventing the need for a second indirection and allowing all the memory for an entire tree to be allocated up-front in a single allocation at creation time if the required capacity of the tree is known beforehand.</li>
+<li><strong>Generic bucket index:</strong> There is an underlying struct that additionally has a 5th generic parameter to determine the integer type that is used to index the buckets internally. Choosing a type for this param that is just small enough to permit the maximum number of buckets that your use case will encounter can give a performance boost that is especially noticeable when storing 100k -&gt; 10M items by permitting many more of the index nodes to fit inside the CPU cache.</li>
+<li><strong><code>rkyv</code> feature:</strong> Previous versions provided the <code>serde</code> feature for serialization and deserialization. Due to the large number of memory allocations that were needed for big trees though, this could be quite slow - my primary use case for which Kiddo was created makes use of a ~1Gb 15-million-node tree, which took anywhere between 9 seconds to deserialize for a quick desktop all the way up to around 30s for an AWS Lambda function. Whilst in v2 the <code>serde</code> functionality is still there, you can now try an alternative approach using the incredibly quick <code>rkyv</code> zero-copy deserialization library. Amazingly, this new feature reduced the deserialization time for the use-case above to 0.6s - and the vast majority of that time is just the overhead of memory-mapping the raw file from SSD into memory.</li>
+<li><strong><code>select_nth_unstable_by</code> node splits</strong>: kd trees need to split the contents of a bucket between two new buckets once a bucket gets full. Previously, Kiddo would fully sort the contents of the bucket to be split, but we don’t need the list to be <em>fully</em> sorted - we only care that the “smaller” half of the items come before the “larger” ones, not the order within those two groups. Rust has a <code>select_nth_unstable_by</code> function that can do this, enabling nodes to be split more quickly. This is complicated by the architectural change mentioned below that changes Leaf nodes to use separate Arrays to store points compared to contents. We need to run <code>select_nth_unstable_by</code> over the points array but then apply the same actions that were taken to sort that array to the contents array. This required the development of a custom version of <code>select_nth_unstable_by</code> that applies the same sort actions made on a “main” array to a “mirror” array.</li>
+<li><strong>unchecked indexing of nodes</strong>: access into the node Vecs is now unchecked, to gain a performance improvement by eliminating bounds checking.</li>
+<li><strong>empty / full and NaN checks removed</strong>: Pre-v2 Kiddo had a lot of checks to ensure that it behaved well when items with NaNs inside their positions were attempted to be inserted, or when queries were made against empty trees. If you need these kind of checks, <strong>This is now your responsibility</strong> - check for NaNs and empty trees prior to insertion / query. For anyone that does not need these checks, you will benefit from better performance by not having them performed.</li>
+</ul>
+<h3 id="architectural-changes"><a class="header" href="#architectural-changes">Architectural changes</a></h3>
+<ul>
+<li>Previously, the node tree structure was pointer-based, i.e. node structs had <code>Box&lt;&gt;</code>ed references to <code>left</code> and <code>right</code> child nodes. Kiddo v2 moves to an index-based approach: a top-level KdTree struct stores nodes in a Vec&lt;&gt;, and each node’s <code>left</code> and <code>right</code> properties are indexes into this <code>Vec&lt;&gt;</code> instead. This gives a few advantages:
+<ul>
+<li>Creating a <code>KdTree</code> with a known up-front capacity can pre-allocate all nodes in a single dynamic allocation, rather than requiring one allocation per node. Even in the case where the number of nodes is not known in advance, <code>Vec&lt;&gt;</code> grows in chunks rather than an item at a time, resulting again in far fewer dynamic allocations being required.</li>
+</ul>
+</li>
+<li>Prior to v2, Kiddo used a single Node struct that was implemented as an enum, with one enum version being used for Stem node and one for Leaf nodes. v2 switches to having separate Leaf node and Stem node structs, each being stored in their own Vec&lt;&gt; inside the KdTree struct. This gives several advantages:
+<ul>
+<li>Stem nodes can be made as small as possible by choosing generic types that minimize the size of each Stem node. This ensures that more of them can fit into the CPU cache.</li>
+<li>Stem nodes are all next to each other and accessed in ascending order, initially close to sequentially, again helping to improve cache utilisation during the stem traversal phase of a query.</li>
+<li>Leaf nodes can now use arrays to store their contents rather than Vec&lt;&gt;s, cutting down on multiple indirection. Due to the previous implementation using an Enum for both node types, this would have wasted too much space.</li>
+</ul>
+</li>
+<li>Leaf nodes used to store a vec of structs, with each struct containing the coordinates and content for each item stored in the tree. With v2, leaf nodes now keeps two separate arrays to store their items - one for the points themselves, and one for the content. This means that the points are contiguous in memory which makes it easier for the compiler to autovectorise iteration across the points during queries, improving query performance.</li>
+<li>Leaf and Stem nodes now no longer store max and min bounds of their contents. The same technique as nabo-rs is used instead, whereby the distance from the most distant current result point to the most recent 3 split planes is used. This massively reduces the size of the stem nodes, so that much more of them fit in the CPU cache. Construction time is also slightly quicker thanks to not needing to calculate bounds.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="citation-and-license"><a class="header" href="#citation-and-license">Citation and license</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: explain how to cite Kiddo and what the MIT OR Apache-2.0 licensing means for users.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="glossary"><a class="header" href="#glossary">Glossary</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: define recurring terms such as stem, leaf, bucket, widening, projection, and periodic boundary conditions.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="faq-and-troubleshooting"><a class="header" href="#faq-and-troubleshooting">FAQ and troubleshooting</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>This page is under construction.</p>
+</blockquote>
+<p>TODO: collect common questions, compiler errors, construction failures, and links to the migration guide where relevant.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>
