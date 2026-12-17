@@ -356,13 +356,18 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     /// including any padding read by SIMD block loads. The depth and all traversal
     /// indices must fit the strategy's index representation. Any strategy-specific
     /// alignment and block-height requirements must also hold.
+    ///
+    /// The default implementation calls the checked version to prevent a breaking change
     unsafe fn get_leaf_idx_unchecked<A: Axis<Coord = A>, const K: usize>(
         stems: &[A],
         query: &[A; K],
         max_stem_level: i32,
     ) -> usize
     where
-        Self: Sized;
+        Self: Sized,
+    {
+        Self::get_leaf_idx(stems, query, max_stem_level)
+    }
 
     /// Single step of backtracking traversal.
     ///
