@@ -8,7 +8,6 @@
 
 - Add VecOfArrays load factor ([@sdd](https://github.com/sdd))
 
-
 ### 🐛 Bug Fixes
 
 - Publish from merged release commits ([@sdd](https://github.com/sdd))
@@ -27,7 +26,6 @@
 
 - Add default impl for get_leaf_idx_unchecked to avoid breaking ([@sdd](https://github.com/sdd))
 
-
 ### 🧪 Testing
 
 - Add brute-force oracle for nearest and radius queries ([@cbueth](https://github.com/cbueth))
@@ -39,7 +37,6 @@
 - Add Miri-sized mirror selection coverage ([@cbueth](https://github.com/cbueth))
 
 - Exercise Miri block partitioning path ([@cbueth](https://github.com/cbueth))
-
 
 ### 🤖 CI
 
@@ -54,7 +51,6 @@
 - Skip Rayon-backed Miri validation ([@cbueth](https://github.com/cbueth))
 
 - Expand scheduled miri coverage ([@sdd](https://github.com/sdd))
-
 
 ### 🧹 Chore
 
