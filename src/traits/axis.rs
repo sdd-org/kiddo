@@ -85,7 +85,12 @@ pub trait Axis:
     /// experimental AVX-512 cyclic-SIMD strategy.
     #[doc(hidden)]
     #[inline(always)]
-    fn compare_cyclic_block<const BH: usize, const K: usize>(
+    ///
+    /// # Safety
+    /// `BH` and `K` must be supported by the implementation, `start_dim` must
+    /// be less than `K`, and `stems` must contain the complete block beginning
+    /// at `block_base_idx`.
+    unsafe fn compare_cyclic_block<const BH: usize, const K: usize>(
         _stems: &[Self],
         _query: &[Self; K],
         _block_base_idx: usize,
@@ -98,9 +103,25 @@ pub trait Axis:
     }
 
     /// Select a cyclic path using query lanes prepared once per query.
+    ///
+    /// Calling this with arbitrary uninitialized lanes requires unsafe code:
+    ///
+    /// ```compile_fail,E0133
+    /// #![forbid(unsafe_code)]
+    /// use kiddo::Axis;
+    /// use std::mem::MaybeUninit;
+    /// f32::compare_prepared_cyclic_block::<4>(
+    ///     &[0.0; 16], &[MaybeUninit::uninit(); 16], 0,
+    /// );
+    /// ```
     #[doc(hidden)]
     #[inline(always)]
-    fn compare_prepared_cyclic_block<const BH: usize>(
+    ///
+    /// # Safety
+    /// `BH` must be supported by the implementation, `stems` must contain the
+    /// complete block beginning at `block_base_idx`, and every query lane read
+    /// by the implementation must be initialized.
+    unsafe fn compare_prepared_cyclic_block<const BH: usize>(
         _stems: &[Self],
         _query_lanes: &[MaybeUninit<Self>; 16],
         _block_base_idx: usize,
@@ -189,7 +210,7 @@ macro_rules! impl_axis_float {
             }
 
             #[inline(always)]
-            fn compare_cyclic_block<const BH: usize, const K: usize>(
+            unsafe fn compare_cyclic_block<const BH: usize, const K: usize>(
                 stems: &[Self],
                 query: &[Self; K],
                 block_base_idx: usize,
@@ -204,7 +225,7 @@ macro_rules! impl_axis_float {
             }
 
             #[inline(always)]
-            fn compare_prepared_cyclic_block<const BH: usize>(
+            unsafe fn compare_prepared_cyclic_block<const BH: usize>(
                 stems: &[Self],
                 query_lanes: &[MaybeUninit<Self>; 16],
                 block_base_idx: usize,

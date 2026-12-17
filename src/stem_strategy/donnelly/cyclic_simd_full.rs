@@ -495,8 +495,9 @@ fn cyclic_simd_full_arithmetic_query<
             let mut current = $root;
             let current_off = $root_off;
             loop {
-                let near_child =
-                    A::compare_cyclic_block::<BH, K>(stems, &query, current.stem_idx(), 0);
+                let near_child = unsafe {
+                    A::compare_cyclic_block::<BH, K>(stems, &query, current.stem_idx(), 0)
+                };
                 let pending_mask = full_mask & !(1u16 << near_child);
                 unsafe {
                     stack.push_inline_unchecked(CyclicSimdFullQueryStackContext::pending(
@@ -623,7 +624,7 @@ macro_rules! impl_cyclic_simd_full {
             }
 
             #[inline(always)]
-            fn select_block_child<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn select_block_child<A: Axis<Coord = A>, const K: usize>(
                 &self,
                 stems: &[A],
                 query: &[A; K],
@@ -640,7 +641,7 @@ macro_rules! impl_cyclic_simd_full {
             }
 
             #[inline(always)]
-            fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
                 &self,
                 stems: &[A],
                 _query: &[A; K],
