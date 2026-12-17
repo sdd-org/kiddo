@@ -4,7 +4,8 @@ use std::ptr::NonNull;
 
 use crate::kd_tree::{ConstructionError, KdTreeQueryOps, MutationError, OwnedStemLeafResolution};
 use crate::traits::leaf_strategy::{
-    BucketLimitType, ConstructibleLeafStrategy, LeafStrategy, Mutability, MutableLeafStrategy,
+    build_mapped_stem_leaf_resolution, BucketLimitType, ConstructibleLeafStrategy, LeafStrategy,
+    Mutability, MutableLeafStrategy,
 };
 use crate::{Axis, Content, KdTree, StemStrategy};
 
@@ -176,6 +177,17 @@ where
         // Split the leaf
         let (pivot_val, new_leaf_idx) = self.leaves.split_leaf(old_leaf_idx, split_dim)?;
 
+        // Only materialize the map after a successful split. Replay the old
+        // arithmetic paths through SS so this also works for non-heap layouts.
+        if let OwnedStemLeafResolution::Pristine {
+            stems_depth,
+            leaf_count,
+        } = self.stem_leaf_resolution
+        {
+            self.stem_leaf_resolution =
+                build_mapped_stem_leaf_resolution::<A, SS, K>(stems_depth, leaf_count);
+        }
+
         // Get the indices of the children of the stem at which the split occurs
         let (left_child_idx, right_child_idx) = stem_strategy.child_indices::<A>();
         let stem_idx = stem_strategy.stem_idx();
@@ -210,64 +222,6 @@ where
 
         Ok((pivot_val, split_dim, new_leaf_idx))
     }
-
-    /*    /// Transition from Pristine to Mapped state on first split
-    #[allow(unused)]
-    fn taint_if_pristine(
-        &mut self,
-        new_stem_idx: usize,
-        _left_leaf_idx: usize,
-        _right_leaf_idx: usize,
-        parent_stem_idx: Option<usize>,
-    ) {
-        match &self.stem_leaf_resolution {
-            OwnedStemLeafResolution::Pristine {
-                stems_depth,
-                leaf_count,
-            } => {
-                // Transition to Mapped
-                let min_stem_leaf_idx = 1 << *stems_depth;
-                let mut leaf_idx_map = vec![None; self.stems.len()];
-
-                // Map all existing leaves using arithmetic
-                for i in 0..*leaf_count {
-                    let stem_idx = min_stem_leaf_idx + i;
-                    if stem_idx < leaf_idx_map.len() {
-                        leaf_idx_map[stem_idx - min_stem_leaf_idx] = NonMaxUsize::new(i);
-                    }
-                }
-
-                // Update mapping for the new stem and leaves
-                if let Some(parent_idx) = parent_stem_idx {
-                    // Clear parent's mapping (it now has children)
-                    if parent_idx >= min_stem_leaf_idx {
-                        leaf_idx_map[parent_idx - min_stem_leaf_idx] = None;
-                    }
-                }
-
-                // New stem points to the two leaves
-                if new_stem_idx >= min_stem_leaf_idx {
-                    let idx = new_stem_idx - min_stem_leaf_idx;
-                    if idx >= leaf_idx_map.len() {
-                        leaf_idx_map.resize(idx + 1, None);
-                    }
-                }
-
-                self.stem_leaf_resolution = OwnedStemLeafResolution::Mapped {
-                    min_stem_leaf_idx,
-                    leaf_idx_map,
-                };
-            }
-            OwnedStemLeafResolution::Mapped { .. } => {
-                // Already mapped, just update the mapping
-                // TODO: implement mapping updates
-            }
-            _ => {
-                // Arithmetic/Immutable - should not be calling this
-                panic!("Cannot split leaves in immutable tree");
-            }
-        }
-    }*/
 
     /// Removes a point and associated item from the tree.
     ///
@@ -776,14 +730,13 @@ where
         }
 
         let initial_max_stem_level = stems_depth as i32 - 1;
-        let requires_mapped_resolution = LS::Mutability::is_mutable()
-            || LS::BUCKET_LIMIT_TYPE == BucketLimitType::Hard
-                && (actual_max_stem_level > initial_max_stem_level
-                    || padding_level_count != 0
-                    || !Self::terminal_stem_indices_match_arithmetic_layout(
-                        &terminal_stem_indices,
-                        actual_max_stem_level,
-                    ));
+        let requires_mapped_resolution = LS::BUCKET_LIMIT_TYPE == BucketLimitType::Hard
+            && (actual_max_stem_level > initial_max_stem_level
+                || padding_level_count != 0
+                || !Self::terminal_stem_indices_match_arithmetic_layout(
+                    &terminal_stem_indices,
+                    actual_max_stem_level,
+                ));
 
         let stem_leaf_resolution = if requires_mapped_resolution {
             Self::mapped_stem_leaf_resolution_from_terminals(&terminal_stem_indices)
@@ -819,30 +772,12 @@ where
         let item_count = source.len();
 
         if item_count == 0 {
-            let (stems, max_stem_level, stem_leaf_resolution) = if LS::Mutability::is_mutable() {
-                let root_idx = SS::new_no_ptr().stem_idx();
-                let mut stems = AVec::new(CACHELINE_ALIGN);
-                stems.resize(root_idx + 1, A::max_value());
-                let mut leaf_idx_map = vec![None; root_idx + 1];
-                leaf_idx_map[root_idx] = NonMaxUsize::new(0);
-                (
-                    stems,
-                    0,
-                    OwnedStemLeafResolution::Mapped {
-                        min_stem_leaf_idx: 0,
-                        leaf_idx_map,
-                    },
-                )
-            } else {
-                (
-                    AVec::new(CACHELINE_ALIGN),
-                    -1,
-                    OwnedStemLeafResolution::Arithmetic {
-                        stems_depth: 0,
-                        leaf_count: 0,
-                    },
-                )
-            };
+            let stems = AVec::new(CACHELINE_ALIGN);
+            let max_stem_level = -1;
+            let stem_leaf_resolution = LS::Mutability::initial_stem_leaf_resolution::<A, SS, K>(
+                0,
+                usize::from(LS::Mutability::is_mutable()),
+            );
             return Ok(Self {
                 stems,
                 leaves: LS::new_with_empty_leaf(),
@@ -1439,3 +1374,6 @@ where
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod pristine_tests;
