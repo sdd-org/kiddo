@@ -52,7 +52,7 @@ jobs:
           components: rustfmt,clippy
 
       - name: Clippy (stable)
-        uses: LoliGothick/clippy-check@bec77d8537b534475fa39bc7af7dfa9ba95bbb82
+        uses: LoliGothick/clippy-check@217cab0696cbd0dc97b33922643707d09b4bfbad
         if: github.actor != 'dependabot[bot]'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
