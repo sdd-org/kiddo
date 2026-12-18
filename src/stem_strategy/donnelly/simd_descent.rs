@@ -84,7 +84,7 @@ macro_rules! impl_donnelly_simd_descent {
             }
 
             #[inline(always)]
-            fn select_block_child<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn select_block_child<A: Axis<Coord = A>, const K: usize>(
                 &self,
                 stems: &[A],
                 query: &[A; K],
@@ -299,7 +299,7 @@ mod tests {
         for query in [0.05, 0.15, 0.35, 0.45, 0.65, 0.75] {
             let ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
             let ordering = DonnellySimdDescent::<3>::new(ptr);
-            let child_idx = ordering.select_block_child(&stems, &[query, 0.0, 0.0], 0);
+            let child_idx = unsafe { ordering.select_block_child(&stems, &[query, 0.0, 0.0], 0) };
             let replayed = replay_child::<3, f64>(&stems, child_idx);
             assert_eq!(replayed.leaf_idx(), child_idx as usize);
         }
@@ -311,7 +311,7 @@ mod tests {
         for query in [0.05, 0.15, 0.45, 0.85, 1.25, 1.55] {
             let ptr = NonNull::new(stems.as_ptr() as *mut u8).unwrap();
             let ordering = DonnellySimdDescent::<4>::new(ptr);
-            let child_idx = ordering.select_block_child(&stems, &[query, 0.0, 0.0], 0);
+            let child_idx = unsafe { ordering.select_block_child(&stems, &[query, 0.0, 0.0], 0) };
             let replayed = replay_child::<4, f32>(&stems, child_idx);
             assert_eq!(replayed.leaf_idx(), child_idx as usize);
         }

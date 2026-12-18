@@ -808,12 +808,16 @@ where
             if SS::BLOCK_SIZE == 4 {
                 while stem_strat.level() + 3 <= self.max_stem_level() {
                     let dim = stem_strat.dim::<K>();
-                    let child_idx = stem_strat.select_prepared_block_child(
-                        self.stems(),
-                        query,
-                        prepared_block_query,
-                        dim,
-                    );
+                    // This complete-block guard and the query preparation
+                    // above satisfy the strategy's unsafe selection contract.
+                    let child_idx = unsafe {
+                        stem_strat.select_prepared_block_child(
+                            self.stems(),
+                            query,
+                            prepared_block_query,
+                            dim,
+                        )
+                    };
 
                     descend_selected!(child_idx, 0b1000, branch_relative_head, traverse_head);
                     descend_selected!(child_idx, 0b0100, branch_relative_head, traverse_head);
@@ -823,12 +827,16 @@ where
             } else if SS::BLOCK_SIZE == 3 {
                 while stem_strat.level() + 2 <= self.max_stem_level() {
                     let dim = stem_strat.dim::<K>();
-                    let child_idx = stem_strat.select_prepared_block_child(
-                        self.stems(),
-                        query,
-                        prepared_block_query,
-                        dim,
-                    );
+                    // This complete-block guard and the query preparation
+                    // above satisfy the strategy's unsafe selection contract.
+                    let child_idx = unsafe {
+                        stem_strat.select_prepared_block_child(
+                            self.stems(),
+                            query,
+                            prepared_block_query,
+                            dim,
+                        )
+                    };
 
                     descend_selected!(child_idx, 0b100, branch_relative_head, traverse_head);
                     descend_selected!(child_idx, 0b010, branch_relative_head, traverse_head);
@@ -924,17 +932,19 @@ where
 
             // Delegate to stem strategy for traversal step
             // Default impl does level-by-level, block-based strategies do block-at-once
-            let should_continue = stem_strat.backtracking_traverse_step::<A, O, D, K>(
-                self.stems(),
-                query,
-                query_wide,
-                off,
-                dim,
-                rd,
-                self.max_stem_level(),
-                best_dist,
-                stack,
-            );
+            let should_continue = unsafe {
+                stem_strat.backtracking_traverse_step::<A, O, D, K>(
+                    self.stems(),
+                    query,
+                    query_wide,
+                    off,
+                    dim,
+                    rd,
+                    self.max_stem_level(),
+                    best_dist,
+                    stack,
+                )
+            };
 
             if !should_continue {
                 break;
@@ -1883,19 +1893,21 @@ where
                     true
                 }
             } else {
-                stem_strat.backtracking_traverse_step_with_bounds::<A, O, D, K>(
-                    self.stems(),
-                    query,
-                    query_wide,
-                    lower,
-                    upper,
-                    off,
-                    dim,
-                    rd,
-                    self.max_stem_level(),
-                    best_dist,
-                    stack,
-                )
+                unsafe {
+                    stem_strat.backtracking_traverse_step_with_bounds::<A, O, D, K>(
+                        self.stems(),
+                        query,
+                        query_wide,
+                        lower,
+                        upper,
+                        off,
+                        dim,
+                        rd,
+                        self.max_stem_level(),
+                        best_dist,
+                        stack,
+                    )
+                }
             };
 
             tracing::trace!(

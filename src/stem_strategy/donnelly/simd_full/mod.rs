@@ -505,7 +505,7 @@ pub mod cargo_asm {
     /// Hook for cargo-asm to render the exact Block3 traversal step directly.
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_block3_exact_step_f64_cargo_asm_hook(
+    pub unsafe fn donnelly_block3_exact_step_f64_cargo_asm_hook(
         stem_strat: &mut DonnellySimdFull<3>,
         stems: &[f64],
         query: &[f64; 3],
@@ -519,19 +519,21 @@ pub mod cargo_asm {
         best_dist: f64,
         stack: &mut <DonnellySimdFull<3> as StemStrategy>::Stack<f64, 3>,
     ) -> bool {
-        stem_strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
-            stems,
-            query,
-            query_wide,
-            lower,
-            upper,
-            off,
-            dim,
-            rd,
-            max_stem_level,
-            best_dist,
-            stack,
-        )
+        unsafe {
+            stem_strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
+                stems,
+                query,
+                query_wide,
+                lower,
+                upper,
+                off,
+                dim,
+                rd,
+                max_stem_level,
+                best_dist,
+                stack,
+            )
+        }
     }
 
     /// Hook for cargo-asm to render the pending-pop fast path directly.
@@ -669,7 +671,7 @@ impl StemStrategy for DonnellySimdFull<3> {
     }
 
     #[inline(always)]
-    fn select_block_child<A: Axis<Coord = A>, const K: usize>(
+    unsafe fn select_block_child<A: Axis<Coord = A>, const K: usize>(
         &self,
         stems: &[A],
         query: &[A; K],
@@ -751,7 +753,7 @@ impl StemStrategy for DonnellySimdFull<3> {
     }
 
     #[inline(always)]
-    fn backtracking_traverse_step_with_bounds<A, O, D, const K2: usize>(
+    unsafe fn backtracking_traverse_step_with_bounds<A, O, D, const K2: usize>(
         &mut self,
         stems: &[A],
         query: &[A; K2],
@@ -1233,7 +1235,7 @@ impl crate::StemStrategy for DonnellySimdFull<4> {
     }
 
     #[inline(always)]
-    fn backtracking_traverse_step_with_bounds<A, O, D, const K2: usize>(
+    unsafe fn backtracking_traverse_step_with_bounds<A, O, D, const K2: usize>(
         &mut self,
         stems: &[A],
         query: &[A; K2],
@@ -2006,8 +2008,8 @@ mod tests {
                 upper[0],
             );
 
-        let stepped = strat
-            .backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
+        let stepped = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
                 &pivots,
                 &query,
                 &query_wide,
@@ -2019,7 +2021,8 @@ mod tests {
                 2,
                 0.2,
                 &mut stack,
-            );
+            )
+        };
 
         assert!(stepped);
         assert_eq!(off[0], expected_off);
@@ -2054,8 +2057,8 @@ mod tests {
         let mut dim = 0usize;
         let mut stack = <Strat as StemStrategy>::Stack::<f64, 3>::default();
 
-        let stepped = strat
-            .backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
+        let stepped = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
                 &pivots,
                 &query,
                 &query_wide,
@@ -2067,7 +2070,8 @@ mod tests {
                 0,
                 0.2,
                 &mut stack,
-            );
+            )
+        };
 
         assert!(stepped);
         let popped = stack.pop().expect("single fallback context");
@@ -2120,8 +2124,8 @@ mod tests {
                 &mut expected_upper_bounds,
             ) & !(1u16 << child_idx);
 
-        let stepped = strat
-            .backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 3>(
+        let stepped = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 3>(
                 &pivots,
                 &query,
                 &query_wide,
@@ -2133,7 +2137,8 @@ mod tests {
                 3,
                 0.5,
                 &mut stack,
-            );
+            )
+        };
 
         assert!(stepped);
         assert_eq!(off[0], expected_off_values[child_idx as usize]);
@@ -2175,8 +2180,8 @@ mod tests {
         let mut dim = 0usize;
         let mut stack = <Strat as StemStrategy>::Stack::<f32, 3>::default();
 
-        let stepped = strat
-            .backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 3>(
+        let stepped = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 3>(
                 &pivots,
                 &query,
                 &query_wide,
@@ -2188,7 +2193,8 @@ mod tests {
                 0,
                 0.5,
                 &mut stack,
-            );
+            )
+        };
 
         assert!(stepped);
         let popped = stack.pop().expect("single fallback context");
@@ -2218,8 +2224,8 @@ mod tests {
         let mut stack = <Strat as StemStrategy>::Stack::<f64, 3>::default();
 
         crate::test_utils::exact_query_trace::set_enabled(true);
-        let stepped = strat
-            .backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
+        let stepped = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f64, f64, SquaredEuclidean<f64>, 3>(
                 &pivots,
                 &query,
                 &query_wide,
@@ -2231,7 +2237,8 @@ mod tests {
                 2,
                 0.2,
                 &mut stack,
-            );
+            )
+        };
         let events = crate::test_utils::exact_query_trace::snapshot();
         crate::test_utils::exact_query_trace::set_enabled(false);
 

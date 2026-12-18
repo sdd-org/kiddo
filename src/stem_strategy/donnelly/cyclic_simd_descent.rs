@@ -345,7 +345,7 @@ macro_rules! impl_cyclic_simd_descent {
             }
 
             #[inline(always)]
-            fn select_block_child<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn select_block_child<A: Axis<Coord = A>, const K: usize>(
                 &self,
                 stems: &[A],
                 query: &[A; K],
@@ -362,7 +362,7 @@ macro_rules! impl_cyclic_simd_descent {
             }
 
             #[inline(always)]
-            fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
+            unsafe fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
                 &self,
                 stems: &[A],
                 _query: &[A; K],
@@ -569,32 +569,32 @@ mod cargo_asm {
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block3_f64_k3_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block3_f64_k3_cargo_asm_hook(
         stems: &[f64],
         query: &[f64; 3],
         block_base: usize,
     ) -> u8 {
-        <f64 as Axis>::compare_cyclic_block::<3, 3>(stems, query, block_base, 0)
+        unsafe { <f64 as Axis>::compare_cyclic_block::<3, 3>(stems, query, block_base, 0) }
     }
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block4_f32_k4_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block4_f32_k4_cargo_asm_hook(
         stems: &[f32],
         query: &[f32; 4],
         block_base: usize,
     ) -> u8 {
-        <f32 as Axis>::compare_cyclic_block::<4, 4>(stems, query, block_base, 0)
+        unsafe { <f32 as Axis>::compare_cyclic_block::<4, 4>(stems, query, block_base, 0) }
     }
 
     #[inline(never)]
     #[unsafe(no_mangle)]
-    pub fn donnelly_cyclic_block3_f64_prepared_cargo_asm_hook(
+    pub unsafe fn donnelly_cyclic_block3_f64_prepared_cargo_asm_hook(
         stems: &[f64],
         query_lanes: &[MaybeUninit<f64>; 16],
         block_base: usize,
     ) -> u8 {
-        <f64 as Axis>::compare_prepared_cyclic_block::<3>(stems, query_lanes, block_base)
+        unsafe { <f64 as Axis>::compare_prepared_cyclic_block::<3>(stems, query_lanes, block_base) }
     }
 
     #[inline(never)]
@@ -630,7 +630,7 @@ mod tests {
         let stems = [0.5, 0.25, 0.75, 0.1, 0.4, 0.6, 0.9, f64::INFINITY];
         let query = [0.8, 0.2, 0.7];
         assert_eq!(
-            <f64 as Axis>::compare_cyclic_block::<3, 3>(&stems, &query, 0, 0),
+            unsafe { <f64 as Axis>::compare_cyclic_block::<3, 3>(&stems, &query, 0, 0) },
             0b101
         );
     }
@@ -657,7 +657,7 @@ mod tests {
         ];
         let query = [0.8, 0.2, 0.7, 0.75];
         assert_eq!(
-            <f32 as Axis>::compare_cyclic_block::<4, 4>(&stems, &query, 0, 0),
+            unsafe { <f32 as Axis>::compare_cyclic_block::<4, 4>(&stems, &query, 0, 0) },
             0b1011
         );
     }
@@ -669,11 +669,19 @@ mod tests {
         let prepared = prepare_query_lanes::<f64, 3, 4>(&query);
         for start_dim in 0..4 {
             assert_eq!(
-                <f64 as Axis>::compare_cyclic_block::<3, 4>(&stems, &query, 0, start_dim,),
+                unsafe {
+                    <f64 as Axis>::compare_cyclic_block::<3, 4>(&stems, &query, 0, start_dim)
+                },
                 scalar_reference::<_, 3, 4>(&stems, &query, start_dim),
             );
             assert_eq!(
-                <f64 as Axis>::compare_prepared_cyclic_block::<3>(&stems, &prepared[start_dim], 0,),
+                unsafe {
+                    <f64 as Axis>::compare_prepared_cyclic_block::<3>(
+                        &stems,
+                        &prepared[start_dim],
+                        0,
+                    )
+                },
                 scalar_reference::<_, 3, 4>(&stems, &query, start_dim),
             );
         }
@@ -703,11 +711,19 @@ mod tests {
         let prepared = prepare_query_lanes::<f32, 4, 3>(&query);
         for start_dim in 0..3 {
             assert_eq!(
-                <f32 as Axis>::compare_cyclic_block::<4, 3>(&stems, &query, 0, start_dim,),
+                unsafe {
+                    <f32 as Axis>::compare_cyclic_block::<4, 3>(&stems, &query, 0, start_dim)
+                },
                 scalar_reference::<_, 4, 3>(&stems, &query, start_dim),
             );
             assert_eq!(
-                <f32 as Axis>::compare_prepared_cyclic_block::<4>(&stems, &prepared[start_dim], 0,),
+                unsafe {
+                    <f32 as Axis>::compare_prepared_cyclic_block::<4>(
+                        &stems,
+                        &prepared[start_dim],
+                        0,
+                    )
+                },
                 scalar_reference::<_, 4, 3>(&stems, &query, start_dim),
             );
         }

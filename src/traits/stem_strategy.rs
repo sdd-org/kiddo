@@ -156,9 +156,13 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     /// Select the terminal child of the complete block rooted at the current
     /// stem. The returned child index encodes the scalar path bits from most to
     /// least significant.
+    ///
+    /// # Safety
+    /// The strategy-specific block rooted at `self` must be present in
+    /// `stems`; `K` must be nonzero and `start_dim` must be less than `K`.
     #[doc(hidden)]
     #[inline(always)]
-    fn select_block_child<A: Axis<Coord = A>, const K: usize>(
+    unsafe fn select_block_child<A: Axis<Coord = A>, const K: usize>(
         &self,
         _stems: &[A],
         _query: &[A; K],
@@ -178,16 +182,21 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
 
     /// Select a terminal block child using a query representation prepared by
     /// [`Self::prepare_block_query`].
+    ///
+    /// # Safety
+    /// The strategy-specific block rooted at `self` must be present in
+    /// `stems`; `K` must be nonzero and `start_dim` must be less than `K`.
+    /// The implementation's prepared lanes must be initialized wherever read.
     #[doc(hidden)]
     #[inline(always)]
-    fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
+    unsafe fn select_prepared_block_child<A: Axis<Coord = A>, const K: usize>(
         &self,
         stems: &[A],
         query: &[A; K],
         _prepared: &PreparedBlockQuery<A, K>,
         start_dim: usize,
     ) -> u8 {
-        self.select_block_child(stems, query, start_dim)
+        unsafe { self.select_block_child(stems, query, start_dim) }
     }
 
     /// Get the current level
@@ -376,7 +385,23 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     ///
     /// Returns true if traversal should continue (more levels to go), false if at leaf.
     #[inline(always)]
-    fn backtracking_traverse_step<A, O, D, const K: usize>(
+    ///
+    /// # Safety
+    /// The strategy must refer to a valid stem in `stems`, `*dim` must be
+    /// less than `K`, and the stack and strategy must represent a valid tree
+    /// traversal state with sufficient capacity for its continuations.
+    ///
+    /// ```compile_fail,E0133
+    /// #![forbid(unsafe_code)]
+    /// use kiddo::{StemStrategy, SquaredEuclidean, stem_strategies::Eytzinger};
+    /// use std::ptr::NonNull;
+    /// let mut strategy = Eytzinger::new(NonNull::dangling());
+    /// let mut stack = <Eytzinger as StemStrategy>::Stack::<f32, 1>::default();
+    /// strategy.backtracking_traverse_step::<f32, f32, SquaredEuclidean<f32>, 1>(
+    ///     &[], &[0.0], &[0.0], &mut [0.0], &mut 0, 0.0, 0, 1.0, &mut stack,
+    /// );
+    /// ```
+    unsafe fn backtracking_traverse_step<A, O, D, const K: usize>(
         &mut self,
         stems: &[A],
         query: &[A; K],
@@ -498,8 +523,13 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     ///
     /// Default implementation ignores the interval bounds and delegates to
     /// `backtracking_traverse_step`.
+    ///
+    /// # Safety
+    /// The strategy and stack must represent a valid tree traversal state,
+    /// with sufficient continuation capacity. `*dim` must be less than `K`,
+    /// and `stems` must contain the nodes the strategy may traverse.
     #[inline(always)]
-    fn backtracking_traverse_step_with_bounds<A, O, D, const K: usize>(
+    unsafe fn backtracking_traverse_step_with_bounds<A, O, D, const K: usize>(
         &mut self,
         stems: &[A],
         query: &[A; K],
@@ -525,17 +555,19 @@ pub trait StemStrategy: Clone + Debug + Sync + Send + 'static {
     {
         let _ = lower;
         let _ = upper;
-        self.backtracking_traverse_step::<A, O, D, K>(
-            stems,
-            query,
-            query_wide,
-            off,
-            dim,
-            rd,
-            max_stem_level,
-            best_dist,
-            stack,
-        )
+        unsafe {
+            self.backtracking_traverse_step::<A, O, D, K>(
+                stems,
+                query,
+                query_wide,
+                off,
+                dim,
+                rd,
+                max_stem_level,
+                best_dist,
+                stack,
+            )
+        }
     }
 
     /// Execute backtracking query with explicit stack.
@@ -840,8 +872,8 @@ mod tests {
         let mut dim = 0usize;
         let mut stack = QueryStack::<f32, TestStemStrategy, 2>::default();
 
-        let should_continue = strat
-            .backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 2>(
+        let should_continue = unsafe {
+            strat.backtracking_traverse_step_with_bounds::<f32, f32, SquaredEuclidean<f32>, 2>(
                 &stems,
                 &query,
                 &query_wide,
@@ -853,7 +885,8 @@ mod tests {
                 3,
                 100.0,
                 &mut stack,
-            );
+            )
+        };
 
         assert!(should_continue);
         assert_eq!(strat.stem_idx(), 2);
@@ -889,8 +922,8 @@ mod tests {
 
         crate::test_utils::exact_query_trace::set_enabled(true);
 
-        let should_continue = strat
-            .backtracking_traverse_step::<f64, f64, SquaredEuclidean<f64>, 2>(
+        let should_continue = unsafe {
+            strat.backtracking_traverse_step::<f64, f64, SquaredEuclidean<f64>, 2>(
                 &stems,
                 &query,
                 &query_wide,
@@ -900,7 +933,8 @@ mod tests {
                 3,
                 100.0,
                 &mut stack,
-            );
+            )
+        };
 
         let events = crate::test_utils::exact_query_trace::snapshot();
         crate::test_utils::exact_query_trace::set_enabled(false);
