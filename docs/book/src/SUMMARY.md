@@ -22,7 +22,7 @@
 
 - [Examples](examples/index.md)
   - [Cities and geospatial data](examples/cities.md)
-  - [Serde serialization](examples/serde.md)
+  - [Serde serialisation](examples/serde.md)
   - [Rkyv and zero-copy](examples/rkyv.md)
   - [Point clouds: CSV and LAS](examples/pointclouds.md)
   - [Embedded and WASM](examples/embedded.md)
