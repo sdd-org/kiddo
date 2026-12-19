@@ -48,13 +48,30 @@ jobs:
           rlib="$(find "$PWD/target/mdbook-test" -name 'libkiddo-*.rlib' -print -quit)"
           test -n "$rlib"
           deps_dir="$(dirname "$rlib")"
+          deps_dirs="$(find "$PWD/target/mdbook-test" \( -name '*.rlib' -o -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) -printf '%h\n' | sort -u)"
+          test -n "$deps_dirs"
           rustdoc_bin="$(command -v rustdoc)"
           mkdir -p target/mdbook-rustdoc
-          cat > target/mdbook-rustdoc/rustdoc <<EOF
-          #!/bin/sh
-          exec "$rustdoc_bin" --extern kiddo="$rlib" "\$@"
-          EOF
+          {
+            printf '#!/bin/sh\n'
+            printf 'exec "%s" --extern kiddo="%s"' "$rustdoc_bin" "$rlib"
+            while IFS= read -r dir; do
+              printf ' -L "dependency=%s"' "$dir"
+            done <<< "$deps_dirs"
+            printf ' "$@"\n'
+          } > target/mdbook-rustdoc/rustdoc
           chmod +x target/mdbook-rustdoc/rustdoc
+          cat > target/book-test-smoke.rs <<'EOF'
+          /// ```rust
+          /// extern crate kiddo;
+          /// fn main() {
+          ///     let _ = kiddo::ImmutableKdTree::<f32, 2>::new_from_slice(&[[0.0f32, 0.0]]);
+          /// }
+          /// ```
+          pub struct Smoke;
+          EOF
+          echo "Smoke-testing rustdoc dependency resolution"
+          "$PWD/target/mdbook-rustdoc/rustdoc" --test --edition 2021 target/book-test-smoke.rs
           PATH="$PWD/target/mdbook-rustdoc:$PATH" \
             mdbook test docs/book -L "$deps_dir"
 
