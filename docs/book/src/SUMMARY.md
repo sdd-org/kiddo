@@ -12,7 +12,7 @@
   - [Boundaries, projection, and periodic conditions](user/boundaries.md)
   - [Batch queries](user/batch.md)
   - [Result capacity, collections, and scratch](user/tuning.md)
-  - [Serialization and zero-copy](user/serialization.md)
+  - [Serialisation and zero-copy](user/serialisation.md)
   - [Custom metrics and QueryMetric](user/custom-metrics.md)
   - [Construction errors and edge cases](user/errors.md)
 
@@ -22,7 +22,7 @@
 
 - [Examples](examples/index.md)
   - [Cities and geospatial data](examples/cities.md)
-  - [Serde serialization](examples/serde.md)
+  - [Serde serialisation](examples/serde.md)
   - [Rkyv and zero-copy](examples/rkyv.md)
   - [Point clouds: CSV and LAS](examples/pointclouds.md)
   - [Embedded and WASM](examples/embedded.md)
