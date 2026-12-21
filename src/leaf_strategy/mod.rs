@@ -18,12 +18,18 @@ pub mod vec_of_arenas;
 #[doc(hidden)]
 pub mod vec_of_struct_of_tiles;
 
+/// Immutable Vector of SoA Leaves with shared overflow pool
+#[doc(hidden)]
+pub mod vec_of_array_structs_with_overflow;
+
 #[doc(inline)]
 pub use dummy::DummyLeafStrategy;
 #[doc(inline)]
 pub use flat_vec::FlatVec;
 #[doc(inline)]
 pub use vec_of_arenas::VecOfArenas;
+#[doc(inline)]
+pub use vec_of_array_structs_with_overflow::VecOfArrayStructsWithOverflow;
 #[doc(inline)]
 pub use vec_of_arrays::VecOfArrays;
 #[doc(inline)]

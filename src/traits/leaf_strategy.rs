@@ -158,6 +158,7 @@ pub enum BucketLimitType {
 pub enum LeafProjection {
     /// Strategy exposes leaf data through [`LeafView`].
     LeafView,
+
     /// Strategy exposes leaf data through an arena-backed internal layout.
     ///
     /// This is used by the [`VecOfArenas`](`crate::leaf_strategy::VecOfArenas`) leaf strategy
@@ -212,6 +213,18 @@ where
     /// Returns a view into the specified leaf's data.
     fn leaf_view(&self, leaf_idx: usize) -> LeafView<'_, A, T, K, B>;
 
+    /// Returns an iterator of views into the specified leaf's data,
+    /// for when the leaf's contents are non-contiguous.
+    ///
+    /// Default implementation returns an iterator that yields
+    /// the single view returned by [`leaf_view`](Self::leaf_view).
+    /// Views must be yielded in logical leaf order; their concatenated contents
+    /// must contain exactly [`leaf_len`](Self::leaf_len) entries.
+    #[inline]
+    fn leaf_views(&self, leaf_idx: usize) -> impl Iterator<Item = LeafView<'_, A, T, K, B>> {
+        std::iter::once(self.leaf_view(leaf_idx))
+    }
+
     /// Returns arena-backed access for the specified leaf.
     ///
     /// This is an internal optimisation path for [`VecOfArenas`](`crate::leaf_strategy::VecOfArenas`)
@@ -229,7 +242,16 @@ where
         T: Copy,
     {
         match Self::LEAF_PROJECTION {
-            LeafProjection::LeafView => self.leaf_view(leaf_idx).point_item(pos_in_leaf),
+            LeafProjection::LeafView => {
+                let mut remaining = pos_in_leaf;
+                for view in self.leaf_views(leaf_idx) {
+                    if remaining < view.len() {
+                        return view.point_item(remaining);
+                    }
+                    remaining -= view.len();
+                }
+                panic!("position {pos_in_leaf} out of bounds for leaf {leaf_idx}")
+            }
             LeafProjection::LeafArena => self.leaf_arena(leaf_idx).point_item(pos_in_leaf),
         }
     }
