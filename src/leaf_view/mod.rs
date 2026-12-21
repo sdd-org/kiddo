@@ -393,12 +393,6 @@ where
         self.len == 0
     }
 
-    #[cfg(any(
-        all(feature = "simd", target_arch = "x86_64", target_feature = "avx512f"),
-        all(feature = "simd", target_arch = "x86_64", target_feature = "avx2"),
-        all(feature = "simd", target_arch = "aarch64", target_feature = "neon"),
-        all(feature = "simd", target_arch = "wasm32", target_feature = "simd128")
-    ))]
     #[inline(always)]
     pub(crate) fn len(&self) -> usize {
         self.len
@@ -415,17 +409,12 @@ where
         self.bytes
     }
 
-    #[cfg(any(debug_assertions, test))]
     #[inline(always)]
     pub(crate) fn encoded_len_bytes(len: usize) -> usize {
-        let mut total = 0usize;
-
-        for_each_leaf_arena_tile_len(len, |tile_len| {
-            total += K * tile_len * std::mem::size_of::<AX>();
-            total += tile_len * std::mem::size_of::<T>();
-        });
-
-        total
+        K.checked_mul(std::mem::size_of::<AX>())
+            .and_then(|bytes| bytes.checked_add(std::mem::size_of::<T>()))
+            .and_then(|bytes| bytes.checked_mul(len))
+            .expect("leaf byte length overflow")
     }
 
     #[inline(always)]

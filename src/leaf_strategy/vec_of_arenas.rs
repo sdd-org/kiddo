@@ -116,7 +116,9 @@ where
         let offset = extent.0.to_native() as usize;
         let len = extent.1.to_native() as usize;
         let bytes = self.leaf_bytes.get().as_slice();
-        LeafArena::new(unsafe { bytes.as_ptr().add(offset) }, len)
+        let byte_len = LeafArena::<A, T, K>::encoded_len_bytes(len);
+        let end = offset.checked_add(byte_len).expect("leaf extent overflow");
+        LeafArena::new(bytes[offset..end].as_ptr(), len)
     }
 }
 
@@ -142,6 +144,16 @@ where
         self.leaf_extents.len()
     }
 
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_arena_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
+    }
+
     fn leaf_len(&self, leaf_idx: usize) -> usize {
         ArchivedVecOfArenas::leaf_len(self, leaf_idx)
     }
@@ -152,6 +164,15 @@ where
 
     fn leaf_arena(&self, leaf_idx: usize) -> LeafArena<'_, AX, T, K> {
         ArchivedVecOfArenas::leaf_arena(self, leaf_idx)
+    }
+
+    unsafe fn leaf_arena_unchecked(&self, leaf_idx: usize) -> LeafArena<'_, AX, T, K> {
+        let extent = &self.leaf_extents[leaf_idx];
+        let offset = extent.0.to_native() as usize;
+        let len = extent.1.to_native() as usize;
+        let bytes = self.leaf_bytes.get().as_slice();
+        // SAFETY: the caller guarantees the leaf's byte extent is valid.
+        LeafArena::new(unsafe { bytes.as_ptr().add(offset) }, len)
     }
 }
 
@@ -213,7 +234,21 @@ where
         self.leaf_extents.len()
     }
 
+    unsafe fn leaf_point_item_unchecked(
+        &self,
+        leaf_idx: usize,
+        pos_in_leaf: usize,
+    ) -> ([AX; K], T) {
+        // SAFETY: the caller guarantees the leaf and its position are valid.
+        unsafe { <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_arena_unchecked(self, leaf_idx) }
+            .point_item(pos_in_leaf)
+    }
+
     fn leaf_len(&self, leaf_idx: usize) -> usize {
+        self.leaf_extents[leaf_idx].1
+    }
+
+    unsafe fn leaf_len_unchecked(&self, leaf_idx: usize) -> usize {
         debug_assert!(leaf_idx < self.leaf_extents.len());
         unsafe { self.leaf_extents.get_unchecked(leaf_idx).1 }
     }
@@ -223,6 +258,13 @@ where
     }
 
     fn leaf_arena(&self, leaf_idx: usize) -> LeafArena<'_, AX, T, K> {
+        let (offset, len) = self.leaf_extents[leaf_idx];
+        let byte_len = LeafArena::<AX, T, K>::encoded_len_bytes(len);
+        let end = offset.checked_add(byte_len).expect("leaf extent overflow");
+        LeafArena::new(self.leaf_bytes[offset..end].as_ptr(), len)
+    }
+
+    unsafe fn leaf_arena_unchecked(&self, leaf_idx: usize) -> LeafArena<'_, AX, T, K> {
         debug_assert!(leaf_idx < self.leaf_extents.len());
         let (offset, len) = unsafe { *self.leaf_extents.get_unchecked(leaf_idx) };
         #[cfg(debug_assertions)]
@@ -235,6 +277,25 @@ where
     }
 
     fn replace_item_in_leaf(
+        &mut self,
+        leaf_idx: usize,
+        point: &[AX; K],
+        old_item: T,
+        new_item: T,
+    ) -> bool
+    where
+        T: PartialEq,
+    {
+        <Self as LeafStrategy<AX, T, SS, K, B>>::leaf_arena(self, leaf_idx);
+        // SAFETY: checked arena access validated the leaf index and byte extent.
+        unsafe {
+            <Self as LeafStrategy<AX, T, SS, K, B>>::replace_item_in_leaf_unchecked(
+                self, leaf_idx, point, old_item, new_item,
+            )
+        }
+    }
+
+    unsafe fn replace_item_in_leaf_unchecked(
         &mut self,
         leaf_idx: usize,
         point: &[AX; K],
@@ -333,10 +394,11 @@ where
     fn append_leaf(&mut self, leaf_points: &[&[AX]; K], leaf_items: &[T]) {
         let leaf_len = leaf_items.len();
 
-        debug_assert!(leaf_points[0].len() == leaf_len);
-        for dim in 1..K {
-            debug_assert!(leaf_points[dim].len() == leaf_len);
-        }
+        assert!(
+            leaf_points.iter().all(|points| points.len() == leaf_len),
+            "coordinate and item lengths differ"
+        );
+        let byte_len = LeafArena::<AX, T, K>::encoded_len_bytes(leaf_len);
 
         let leaf_align = std::mem::align_of::<AX>()
             .max(std::mem::align_of::<T>())
@@ -345,7 +407,9 @@ where
         if start_offset != self.leaf_bytes.len() {
             self.leaf_bytes.resize(start_offset, 0u8);
         }
-        self.leaf_extents.push((start_offset, leaf_len));
+        start_offset
+            .checked_add(byte_len)
+            .expect("leaf extent overflow");
 
         let mut base = 0usize;
         crate::leaf_view::for_each_leaf_arena_tile_len(leaf_len, |tile_len| {
@@ -360,6 +424,7 @@ where
             base += tile_len;
         });
 
+        self.leaf_extents.push((start_offset, leaf_len));
         self.size += leaf_len;
     }
 }
