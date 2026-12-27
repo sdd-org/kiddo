@@ -46,13 +46,15 @@ where
     {
         match <rkyv_08::Archived<LS> as LeafStrategy<A, T, SS, K, B>>::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves().leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves().leaf_arena_unchecked(leaf_idx) };
                 nearest_one_with_query_wide_arena::<A, T, D, K>(
                     &arena, query_wide, best_dist, best_item,
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves().leaf_view_unchecked(leaf_idx) };
                 nearest_one_with_query_wide::<A, T, D, K, B>(
                     &leaf, query_wide, best_dist, best_item,
                 );
@@ -177,13 +179,15 @@ where
     {
         match <rkyv_08::Archived<LS> as LeafStrategy<A, T, SS, K, B>>::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves().leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves().leaf_arena_unchecked(leaf_idx) };
                 nearest_n_within_with_query_wide_arena::<A, T, D, E, R, EXCLUSIVE, K>(
                     &arena, query_wide, max_dist, results,
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves().leaf_view_unchecked(leaf_idx) };
                 crate::leaf_view_chunked::nearest_n_within::nearest_n_within_with_query_wide::<
                     A,
                     T,
@@ -675,15 +679,17 @@ where
         #[cfg(any(feature = "exact_query_stats", feature = "test_utils"))]
         {
             crate::results::exact_query_stats::record_leaf_visit();
-            crate::results::exact_query_stats::record_leaf_items_available(
-                self.leaves().leaf_len(leaf_idx),
-            );
+            // SAFETY: traversal resolved an existing leaf.
+            crate::results::exact_query_stats::record_leaf_items_available(unsafe {
+                self.leaves().leaf_len_unchecked(leaf_idx)
+            });
         }
 
         let threshold_item = results.threshold_item();
         match <rkyv_08::Archived<LS> as LeafStrategy<A, T, SS, K, B>>::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves().leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves().leaf_arena_unchecked(leaf_idx) };
                 best_n_within_with_query_wide_arena::<A, T, D, R, EXCLUSIVE, LEAF_MODE, K>(
                     &arena,
                     query_wide,
@@ -693,7 +699,8 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves().leaf_view_unchecked(leaf_idx) };
                 crate::leaf_view_chunked::best_n_within::best_n_within_with_query_wide::<
                     A,
                     T,

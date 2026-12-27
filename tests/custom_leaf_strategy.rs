@@ -123,4 +123,8 @@ fn external_leaf_strategy_supports_build_and_execute_query() {
     let items = query_items::<2>(&tree, &[0.1, 0.1], NonZeroUsize::new(2).unwrap());
 
     assert_eq!(items, vec![10, 20]);
+
+    let mut iterated = tree.iter().collect::<Vec<_>>();
+    iterated.sort_by_key(|entry| entry.0);
+    assert_eq!(iterated.as_slice(), &points);
 }

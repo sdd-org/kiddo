@@ -807,3 +807,7 @@ path = "tests/mutable_split.rs"
 [[test]]
 name = "query_oracle_conformance"
 path = "tests/query_oracle_conformance.rs"
+
+[[test]]
+name = "leaf_strategy_safety"
+path = "tests/leaf_strategy_safety.rs"

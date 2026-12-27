@@ -81,10 +81,16 @@ where
             _ => stem_strat.leaf_idx(),
         };
 
-        if !self.leaves.is_leaf_full(leaf_idx) {
-            self.leaves.add_to_leaf(leaf_idx, point, item);
+        // SAFETY: traversal resolved an existing leaf in this tree.
+        let leaf_is_full = unsafe { self.leaves.is_leaf_full_unchecked(leaf_idx) };
+        if !leaf_is_full {
+            // SAFETY: the resolved leaf exists and the fullness check established spare capacity.
+            unsafe { self.leaves.add_to_leaf_unchecked(leaf_idx, point, item) };
             self.size += 1;
-            self.max_leaf_len = self.max_leaf_len.max(self.leaves.leaf_len(leaf_idx));
+            // SAFETY: insertion preserves the leaf's index and storage invariants.
+            self.max_leaf_len = self
+                .max_leaf_len
+                .max(unsafe { self.leaves.leaf_len_unchecked(leaf_idx) });
             return Ok(());
         }
 
@@ -105,9 +111,13 @@ where
             leaf_idx
         };
 
-        self.leaves.add_to_leaf(leaf_idx, point, item);
+        // SAFETY: splitting produced two nonempty leaves with spare capacity.
+        unsafe { self.leaves.add_to_leaf_unchecked(leaf_idx, point, item) };
         self.size += 1;
-        self.max_leaf_len = self.max_leaf_len.max(self.leaves.leaf_len(leaf_idx));
+        // SAFETY: insertion preserves the resolved leaf and its storage invariants.
+        self.max_leaf_len = self
+            .max_leaf_len
+            .max(unsafe { self.leaves.leaf_len_unchecked(leaf_idx) });
         Ok(())
     }
 
@@ -174,7 +184,9 @@ where
         let split_dim = stem_strategy.dim::<K>();
 
         // Split the leaf
-        let (pivot_val, new_leaf_idx) = self.leaves.split_leaf(old_leaf_idx, split_dim)?;
+        // SAFETY: add established that this leaf is full; the stem strategy supplies a dimension < K.
+        let (pivot_val, new_leaf_idx) =
+            unsafe { self.leaves.split_leaf_unchecked(old_leaf_idx, split_dim) }?;
 
         // Get the indices of the children of the stem at which the split occurs
         let (left_child_idx, right_child_idx) = stem_strategy.child_indices::<A>();
@@ -274,10 +286,15 @@ where
     /// Note: This does not rebalance the tree.
     pub fn remove(&mut self, point: &[A; K], item: T) {
         let leaf_idx = self.get_leaf_idx(point);
-        let old_leaf_len = self.leaves.leaf_len(leaf_idx);
+        // SAFETY: get_leaf_idx resolved an existing leaf from this tree's topology.
+        let old_leaf_len = unsafe { self.leaves.leaf_len_unchecked(leaf_idx) };
 
-        self.leaves.remove_from_leaf(leaf_idx, point, item);
-        let new_leaf_len = self.leaves.leaf_len(leaf_idx);
+        unsafe {
+            self.leaves
+                .remove_from_leaf_unchecked(leaf_idx, point, item)
+        };
+        // SAFETY: removing entries does not remove the leaf itself.
+        let new_leaf_len = unsafe { self.leaves.leaf_len_unchecked(leaf_idx) };
         self.size -= old_leaf_len - new_leaf_len;
 
         // TODO: attempt to prune leaf if now empty
@@ -303,10 +320,13 @@ where
     ) -> Result<(), MutationError> {
         let leaf_idx = self.get_leaf_idx(point);
 
-        self.leaves
-            .replace_item_in_leaf(leaf_idx, point, old_item, new_item)
-            .then_some(())
-            .ok_or(MutationError::EntryNotFound)
+        // SAFETY: get_leaf_idx resolved an existing leaf; replacement preserves the storage layout.
+        unsafe {
+            self.leaves
+                .replace_item_in_leaf_unchecked(leaf_idx, point, old_item, new_item)
+        }
+        .then_some(())
+        .ok_or(MutationError::EntryNotFound)
     }
 }
 

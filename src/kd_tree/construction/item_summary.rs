@@ -90,7 +90,9 @@ where
     }
 
     fn leaf_min(&self, leaf_idx: usize) -> Option<u32> {
-        (self.leaves.leaf_len(leaf_idx) != 0).then(|| self.leaves.leaf_point_item(leaf_idx, 0).1)
+        // SAFETY: summary traversal resolves existing leaves; the length check guards position zero.
+        (unsafe { self.leaves.leaf_len_unchecked(leaf_idx) } != 0)
+            .then(|| unsafe { self.leaves.leaf_point_item_unchecked(leaf_idx, 0) }.1)
     }
 
     fn summarize_block(&mut self, root: Donnelly<3>) -> Option<u32> {

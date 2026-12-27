@@ -430,7 +430,8 @@ fn process_periodic_leaf<
 {
     match LS::LEAF_PROJECTION {
         LeafProjection::LeafView => {
-            let leaf = tree.leaves().leaf_view(leaf_idx);
+            // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+            let leaf = unsafe { tree.leaves().leaf_view_unchecked(leaf_idx) };
             process_periodic_leaf_view::<A, T, D, R, EXCLUSIVE, K, B>(
                 &leaf,
                 query_wide,
@@ -440,7 +441,8 @@ fn process_periodic_leaf<
             );
         }
         LeafProjection::LeafArena => {
-            let arena = tree.leaves().leaf_arena(leaf_idx);
+            // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+            let arena = unsafe { tree.leaves().leaf_arena_unchecked(leaf_idx) };
             process_periodic_leaf_arena::<A, T, D, R, EXCLUSIVE, K>(
                 arena,
                 query_wide,

@@ -86,3 +86,6 @@ jobs:
 
       - name: Miri external leaf strategy
         run: cargo miri test --test custom_leaf_strategy external_leaf_strategy_supports_build_and_execute_query
+
+      - name: Miri leaf strategy bounds
+        run: cargo miri test --release --test leaf_strategy_safety

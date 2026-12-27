@@ -45,9 +45,10 @@ where
         #[cfg(any(feature = "exact_query_stats", feature = "test_utils"))]
         {
             crate::results::exact_query_stats::record_leaf_visit();
-            crate::results::exact_query_stats::record_leaf_items_available(
-                self.leaves.leaf_len(leaf_idx),
-            );
+            // SAFETY: traversal resolved an existing leaf.
+            crate::results::exact_query_stats::record_leaf_items_available(unsafe {
+                self.leaves.leaf_len_unchecked(leaf_idx)
+            });
         }
 
         #[cfg(feature = "result_collection_stats")]
@@ -62,7 +63,8 @@ where
 
         match LS::LEAF_PROJECTION {
             LeafProjection::LeafArena => {
-                let arena = self.leaves.leaf_arena(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let arena = unsafe { self.leaves.leaf_arena_unchecked(leaf_idx) };
                 let threshold_item = results.threshold_item();
                 best_n_within_with_query_wide_arena::<A, T, D, R, EXCLUSIVE, LEAF_MODE, K>(
                     &arena,
@@ -73,7 +75,8 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves.leaf_view(leaf_idx);
+                // SAFETY: traversal resolved this leaf from the tree's constructed topology.
+                let leaf = unsafe { self.leaves.leaf_view_unchecked(leaf_idx) };
                 let threshold_item = results.threshold_item();
                 best_n_within_with_query_wide::<A, T, D, R, EXCLUSIVE, LEAF_MODE, K, B>(
                     &leaf,
