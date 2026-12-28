@@ -5709,6 +5709,33 @@ mod tests {
     }
 
     #[test]
+    fn periodic_queries_wrap_both_axes_of_a_rectangular_box() {
+        let points = [(1u32, [7.5, 3.5]), (2u32, [2.0, 0.5])];
+        let tree = WrapTree::new_from_entries(&points).unwrap();
+        let query = [0.5, 0.5];
+        let box_size = [8.0, 4.0];
+
+        // Crossing both seams puts item 1 at (-0.5, -0.5), closer than item 2.
+        let result = tree
+            .query(&query)
+            .periodic_boundary_condition(&box_size)
+            .nearest_one::<SquaredEuclidean<f64>>()
+            .execute();
+        assert_eq!(result.item, 1);
+        assert_eq!(result.distance, 2.0);
+
+        let hits = tree
+            .query(&query)
+            .periodic_boundary_condition(&box_size)
+            .within::<SquaredEuclidean<f64>>(2.0)
+            .unsorted()
+            .execute();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].item, 1);
+        assert_eq!(hits[0].distance, 2.0);
+    }
+
+    #[test]
     fn periodic_radius_queries_use_per_entry_semantics_and_respect_boundary_mode() {
         let points = [
             (1u32, [0.95, 0.5]),
