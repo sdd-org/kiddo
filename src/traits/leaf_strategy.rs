@@ -35,7 +35,7 @@ pub trait Mutability: sealed::Sealed + 'static {
         SS: StemStrategy;
 }
 
-fn build_mapped_stem_leaf_resolution<AX, SS, const K: usize>(
+pub(crate) fn build_mapped_stem_leaf_resolution<AX, SS, const K: usize>(
     stems_depth: usize,
     leaf_count: usize,
 ) -> crate::kd_tree::OwnedStemLeafResolution
@@ -137,9 +137,10 @@ impl Mutability for Mutable {
         AX: Axis<Coord = AX>,
         SS: StemStrategy,
     {
-        // Start in Mapped state with min_stem_leaf_idx = 0 for simplicity.
-        // TODO: Optimize later with Pristine state and dynamic min_stem_leaf_idx
-        build_mapped_stem_leaf_resolution::<AX, SS, K>(stems_depth, leaf_count)
+        crate::kd_tree::OwnedStemLeafResolution::Pristine {
+            stems_depth,
+            leaf_count,
+        }
     }
 }
 

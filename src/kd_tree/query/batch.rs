@@ -1684,6 +1684,8 @@ mod tests {
 #[cfg(all(test, feature = "multi-threaded"))]
 mod parallel_tests {
     use std::collections::HashSet;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Barrier;
     use std::sync::Mutex;
     use std::thread::ThreadId;
 
@@ -1695,19 +1697,30 @@ mod parallel_tests {
     /// Not an API guarantee — a smoke test that the parallel executor really
     /// does reach Rayon rather than silently falling back to the serial path.
     #[test]
-    fn parallel_executor_uses_the_rayon_pool() {
-        if rayon::current_num_threads() < 2 {
-            return;
-        }
-
+    fn parallel_executor_uses_the_configured_rayon_pool() {
         let (tree, queries) = tree_and_queries(4096, 8192);
+        let pool = std::sync::Arc::new(
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(2)
+                .build()
+                .unwrap(),
+        );
+        let rendezvous = Barrier::new(2);
+        let arrivals = AtomicUsize::new(0);
         let threads: Mutex<HashSet<ThreadId>> = Mutex::new(HashSet::new());
 
         tree.query_batch(&queries)
             .nearest_one::<SquaredEuclidean<f64>>()
-            .with_executor(&Executor::parallel())
+            .with_executor(&Executor::parallel_in_pool(pool))
             .for_each(|_, _| {
                 threads.lock().unwrap().insert(std::thread::current().id());
+                if arrivals.fetch_add(1, Ordering::Relaxed) < 2 {
+                    // Keep the first worker occupied until a second Rayon
+                    // worker reaches the batch. Without this rendezvous, the
+                    // tiny release-mode query can finish on one worker before
+                    // another worker gets scheduled under nextest load.
+                    rendezvous.wait();
+                }
             });
 
         assert!(
