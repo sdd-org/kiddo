@@ -411,22 +411,23 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.tree.leaves().leaf_view(leaf_idx);
-                nearest_n_within_with_query_wide::<
-                    A,
-                    T,
-                    D,
-                    QueryResultItem<(), T, D::Output>,
-                    _,
-                    EXCLUSIVE,
-                    K,
-                    B,
-                >(
-                    &leaf,
-                    &self.query_wide,
-                    self.max_dist,
-                    &mut self.leaf_results,
-                );
+                for leaf in self.tree.leaves().leaf_views(leaf_idx) {
+                    nearest_n_within_with_query_wide::<
+                        A,
+                        T,
+                        D,
+                        QueryResultItem<(), T, D::Output>,
+                        _,
+                        EXCLUSIVE,
+                        K,
+                        B,
+                    >(
+                        &leaf,
+                        &self.query_wide,
+                        self.max_dist,
+                        &mut self.leaf_results,
+                    );
+                }
             }
         }
 

@@ -47,10 +47,11 @@ where
                 >(&arena, query_wide, best_dist, best_item);
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves.leaf_view(leaf_idx);
-                nearest_one_with_query_wide::<A, T, D, K, B>(
-                    &leaf, query_wide, best_dist, best_item,
-                );
+                for leaf in self.leaves.leaf_views(leaf_idx) {
+                    nearest_one_with_query_wide::<A, T, D, K, B>(
+                        &leaf, query_wide, best_dist, best_item,
+                    );
+                }
             }
         }
     }

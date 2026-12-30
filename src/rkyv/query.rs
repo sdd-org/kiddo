@@ -52,10 +52,11 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
-                nearest_one_with_query_wide::<A, T, D, K, B>(
-                    &leaf, query_wide, best_dist, best_item,
-                );
+                for leaf in self.leaves().leaf_views(leaf_idx) {
+                    nearest_one_with_query_wide::<A, T, D, K, B>(
+                        &leaf, query_wide, best_dist, best_item,
+                    );
+                }
             }
         }
     }
@@ -183,17 +184,18 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
-                crate::leaf_view_chunked::nearest_n_within::nearest_n_within_with_query_wide::<
-                    A,
-                    T,
-                    D,
-                    E,
-                    R,
-                    EXCLUSIVE,
-                    K,
-                    B,
-                >(&leaf, query_wide, max_dist, results);
+                for leaf in self.leaves().leaf_views(leaf_idx) {
+                    crate::leaf_view_chunked::nearest_n_within::nearest_n_within_with_query_wide::<
+                        A,
+                        T,
+                        D,
+                        E,
+                        R,
+                        EXCLUSIVE,
+                        K,
+                        B,
+                    >(&leaf, query_wide, max_dist, results);
+                }
             }
         }
     }
@@ -693,17 +695,19 @@ where
                 );
             }
             LeafProjection::LeafView => {
-                let leaf = self.leaves().leaf_view(leaf_idx);
-                crate::leaf_view_chunked::best_n_within::best_n_within_with_query_wide::<
-                    A,
-                    T,
-                    D,
-                    R,
-                    EXCLUSIVE,
-                    LEAF_MODE,
-                    K,
-                    B,
-                >(&leaf, query_wide, max_dist, threshold_item, results);
+                for leaf in self.leaves().leaf_views(leaf_idx) {
+                    let threshold_item = results.threshold_item();
+                    crate::leaf_view_chunked::best_n_within::best_n_within_with_query_wide::<
+                        A,
+                        T,
+                        D,
+                        R,
+                        EXCLUSIVE,
+                        LEAF_MODE,
+                        K,
+                        B,
+                    >(&leaf, query_wide, max_dist, threshold_item, results);
+                }
             }
         }
     }

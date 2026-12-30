@@ -180,7 +180,9 @@ assert_eq!(neighbours.len(), 2);
 
 ### Construction limits
 
-`MutableKdTree` uses fixed capacity buckets of 32. If more than 32 points in a bucket share the value on the dimension being split, the bucket cannot be split and construction or `add` returns `ConstructionError::UnsplittableBucket`. `ImmutableKdTree` uses soft capacity buckets and can represent this data. The same soft behavior is available through the `leaf_strategies` module with `FlatVec` and `VecOfArenas`, or by using a larger bucket size with the full `KdTree` type.
+`MutableKdTree` uses fixed capacity buckets of 32. If more than 32 points in a bucket share the value on the dimension being split, the bucket cannot be split and construction or `add` returns `ConstructionError::UnsplittableBucket`. `ImmutableKdTree` uses soft capacity buckets and can represent this data. The same soft behavior is available through the `leaf_strategies` module with `FlatVec`, `VecOfArenas`, and `VecOfArrayStructsWithOverflow`, or by using a larger bucket size with the full `KdTree` type.
+
+`VecOfArrayStructsWithOverflow` is immutable and stores the first `B` entries of each leaf in fixed-size arrays, with additional entries in a shared overflow pool. It preserves arithmetic leaf indexing while allowing oversized buckets. See [comparing leaf strategies](docs/leaf-strategy-benchmarks.md) for query benchmarks against the other layouts.
 
 ## Batch Queries
 

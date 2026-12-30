@@ -689,13 +689,16 @@ where
         T: PartialEq,
     {
         for leaf_idx in 0..self.leaves.leaf_count() {
-            let leaf_view = self.leaves.leaf_view(leaf_idx);
-            let (_points, items) = leaf_view.into_parts();
+            let mut base = 0;
+            for leaf_view in self.leaves.leaf_views(leaf_idx) {
+                let (_points, items) = leaf_view.into_parts();
 
-            for (pos_in_leaf, item) in items.iter().enumerate() {
-                if *item == target_item {
-                    return Some((leaf_idx, pos_in_leaf));
+                for (pos_in_leaf, item) in items.iter().enumerate() {
+                    if *item == target_item {
+                        return Some((leaf_idx, base + pos_in_leaf));
+                    }
                 }
+                base += items.len();
             }
         }
         None
@@ -858,11 +861,10 @@ where
         // Display leaves
         writeln!(f, "  Leaves (count={}):", self.leaves.leaf_count())?;
         for leaf_idx in 0..self.leaves.leaf_count() {
-            let leaf_view = self.leaves.leaf_view(leaf_idx);
-            let (points, items) = leaf_view.into_parts();
-
-            write!(f, "    Leaf {} (count={}): [", leaf_idx, items.len())?;
-            for i in 0..items.len() {
+            let leaf_len = self.leaves.leaf_len(leaf_idx);
+            write!(f, "    Leaf {} (count={}): [", leaf_idx, leaf_len)?;
+            for i in 0..leaf_len {
+                let (point, item) = self.leaves.leaf_point_item(leaf_idx, i);
                 if i > 0 {
                     write!(f, ", ")?;
                 }
@@ -871,9 +873,9 @@ where
                     if dim > 0 {
                         write!(f, ", ")?;
                     }
-                    write!(f, "{:.3}", points[dim][i])?;
+                    write!(f, "{:.3}", point[dim])?;
                 }
-                write!(f, "): {}", items[i])?;
+                write!(f, "): {}", item)?;
             }
             writeln!(f, "]")?;
         }
